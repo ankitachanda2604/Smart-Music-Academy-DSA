@@ -1,0 +1,1291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 4 - Greedy Participant Selection</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .phase4-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        .phase4-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+        }
+
+        .phase4-container h1,
+        .phase4-container h2 {
+            color: #243b67;
+        }
+
+        .phase4-container p {
+            line-height: 1.6;
+        }
+
+        .slot-input {
+            width: 100px;
+            padding: 10px;
+            font-size: 16px;
+            margin: 10px 8px 10px 0;
+        }
+
+        .select-btn {
+            background: #294d91;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            margin: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .select-btn:hover {
+            background: #1c3568;
+        }
+
+        .select-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #606b7c;
+        }
+
+        .phase4-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            background: #eef3ff;
+            overflow-wrap: anywhere;
+        }
+
+        .phase4-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .phase4-table th,
+        .phase4-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .phase4-table th {
+            background: #294d91;
+            color: white;
+        }
+
+        .phase4-table tr:nth-child(even) {
+            background: #f3f6fb;
+        }
+
+        .phase4-table tr.current {
+            outline: 3px solid #e6a23c;
+            outline-offset: -3px;
+            background: #fff3d6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .selected-status {
+            background: #d8f3dc;
+            color: #176b35;
+        }
+
+        .rejected-status {
+            background: #ffe0e0;
+            color: #9d2020;
+        }
+
+        .pending-status {
+            background: #eeeeee;
+            color: #555;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #294d91;
+            transition: width 0.25s ease;
+        }
+
+        .decision-box {
+            border-left: 5px solid #294d91;
+            background: #f3f6fb;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #294d91;
+        }
+
+        .search-panel {
+            margin: 18px 0;
+            padding: 15px;
+            background: #f3f6fb;
+            border-radius: 8px;
+        }
+
+        .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .search-result-item {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #d7deeb;
+        }
+
+        /* GRAPHICAL REPRESENTATION */
+
+        .graph-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .score-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            min-height: 300px;
+            padding: 20px 12px 8px;
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-bottom: 3px solid #64748b;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .score-bar-wrap {
+            flex: 0 0 78px;
+            min-width: 78px;
+            height: 265px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .score-value {
+            font-weight: bold;
+            font-size: 12px;
+            color: #1e293b;
+        }
+
+        /*
+           IMPORTANT:
+           These colours are applied to each bar by JavaScript.
+           The !important declarations also protect against
+           conflicting CSS rules in the external stylesheet.
+        */
+
+        .score-chart .score-bar {
+            display: block;
+            flex-shrink: 0;
+            width: 42px;
+            min-height: 3px;
+            box-sizing: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.20);
+            border-radius: 6px 6px 0 0;
+            opacity: 1;
+            transition:
+                height 0.35s ease,
+                background-color 0.25s ease;
+        }
+
+        .score-chart .score-bar.waiting {
+            background-color: #94a3b8 !important;
+        }
+
+        .score-chart .score-bar.examining {
+            background-color: #f59e0b !important;
+        }
+
+        .score-chart .score-bar.selected {
+            background-color: #22c55e !important;
+        }
+
+        .score-chart .score-bar.rejected {
+            background-color: #ef4444 !important;
+        }
+
+        .score-name {
+            width: 100%;
+            font-size: 11px;
+            text-align: center;
+            overflow-wrap: anywhere;
+            color: #1e293b;
+        }
+
+        .chart-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .chart-stat {
+            padding: 15px;
+            border-radius: 8px;
+            background: #eef3ff;
+            color: #1e293b;
+        }
+
+        .chart-stat strong {
+            display: block;
+            font-size: 24px;
+            color: #294d91;
+        }
+
+        .chart-stat span {
+            font-size: 13px;
+            color: #334155;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .phase4-container {
+                padding: 12px;
+            }
+
+            .phase4-card {
+                padding: 14px;
+            }
+
+            .phase4-table th,
+            .phase4-table td {
+                padding: 7px;
+                font-size: 12px;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="phase4-container">
+
+    <a class="back-link" href="/">← Back to Dashboard</a>
+
+    <p>
+        <a class="back-link" href="/complexity.html">
+            Open Time Complexity Analyzer →
+        </a>
+    </p>
+
+    <h1>Phase 4: Greedy Algorithm</h1>
+
+    <p>
+        <strong>Intelligent Participant Selection</strong><br>
+        Demonstrate how the system selects the highest-scoring eligible
+        participants when the competition has a limited number of slots.
+    </p>
+
+    <!-- COMPETITION SETTINGS -->
+    <section class="phase4-card">
+        <h2>1. Competition Settings</h2>
+
+        <label for="slots">
+            <strong>Available competition slots:</strong>
+        </label>
+
+        <input
+            class="slot-input"
+            type="number"
+            id="slots"
+            min="1"
+            step="1"
+            value="3"
+        >
+
+        <div>
+            <button class="select-btn" id="startBtn" type="button">
+                Start Greedy Selection
+            </button>
+
+            <button class="select-btn" id="nextBtn" type="button" hidden>
+                Next Step →
+            </button>
+
+            <button class="select-btn secondary-btn" id="resetBtn" type="button">
+                Reset
+            </button>
+        </div>
+
+        <div
+            id="message"
+            class="phase4-message"
+            role="status"
+            aria-live="polite"
+        >
+            Enter the number of slots and click Start Greedy Selection.
+        </div>
+
+        <div class="progress-track" aria-label="Algorithm progress">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <p id="progressText">Waiting to start.</p>
+    </section>
+
+    <!-- LIVE ALGORITHM DEMONSTRATION -->
+    <section class="phase4-card" id="liveCard" hidden>
+        <h2>2. Live Algorithm Demonstration</h2>
+
+        <p>
+            Participants are examined in descending order of their saved
+            final scores. Each click processes one participant.
+        </p>
+
+        <!-- PARTICIPANT SEARCH -->
+        <div class="search-panel">
+            <label for="participantSearch">
+                <strong>Search participant by Student ID or name:</strong>
+            </label>
+
+            <div class="search-controls">
+                <input
+                    class="search-input"
+                    id="participantSearch"
+                    type="search"
+                    placeholder="Example: S001 or Ankita Chanda"
+                    autocomplete="off"
+                >
+
+                <button class="select-btn" id="searchBtn" type="button">
+                    Search
+                </button>
+
+                <button
+                    class="select-btn secondary-btn"
+                    id="clearSearchBtn"
+                    type="button"
+                >
+                    Clear Search
+                </button>
+            </div>
+
+            <div
+                id="searchResult"
+                class="phase4-message"
+                role="status"
+                aria-live="polite"
+                hidden
+            ></div>
+        </div>
+
+        <table class="phase4-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student ID</th>
+                    <th>Participant</th>
+                    <th>Final Score</th>
+                    <th>Decision</th>
+                </tr>
+            </thead>
+            <tbody id="liveBody"></tbody>
+        </table>
+
+        <div class="decision-box">
+            <strong>Current decision:</strong>
+            <p id="decisionText">
+                Click Next Step to process the first participant.
+            </p>
+        </div>
+
+        <p id="slotStatus"></p>
+    </section>
+
+    <!-- GRAPHICAL REPRESENTATION -->
+    <section class="phase4-card" id="graphCard" hidden>
+        <h2>3. Graphical Representation</h2>
+
+        <p>
+            The bar chart compares participant scores. As the algorithm
+            processes each participant, the bar colours change to show
+            the selection decision.
+        </p>
+
+        <div class="graph-legend">
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#f59e0b"></span>
+                Currently examining
+            </span>
+
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#22c55e"></span>
+                Selected
+            </span>
+
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#ef4444"></span>
+                Not selected
+            </span>
+
+            <span class="legend-item">
+                <span class="legend-dot" style="background:#94a3b8"></span>
+                Waiting
+            </span>
+        </div>
+
+        <div
+            id="scoreChart"
+            class="score-chart"
+            role="img"
+            aria-label="Bar chart showing participant final scores"
+        >
+            <p>Start the algorithm to display participant scores.</p>
+        </div>
+
+        <div class="chart-stats">
+            <div class="chart-stat">
+                <strong id="processedStat">0</strong>
+                <span>Participants processed</span>
+            </div>
+
+            <div class="chart-stat">
+                <strong id="selectedStat">0</strong>
+                <span>Participants selected</span>
+            </div>
+
+            <div class="chart-stat">
+                <strong id="remainingStat">0</strong>
+                <span>Slots remaining</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL RESULTS -->
+    <section class="phase4-card" id="finalCard" hidden>
+        <h2>4. Final Selected Participants</h2>
+
+        <p id="finalSummary"></p>
+
+        <table class="phase4-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student ID</th>
+                    <th>Participant Name</th>
+                    <th>Final Score</th>
+                </tr>
+            </thead>
+            <tbody id="finalBody"></tbody>
+        </table>
+
+        <h3>Participants Not Selected</h3>
+        <ul id="rejectedList"></ul>
+
+        <div id="missingSection" hidden>
+            <h3>Participants Without Saved Scores</h3>
+            <ul id="missingList"></ul>
+        </div>
+
+        <div class="decision-box">
+            <strong>Algorithm conclusion</strong>
+            <p id="conclusionText"></p>
+        </div>
+    </section>
+
+    <!-- ALGORITHM EXPLANATION -->
+    <section class="phase4-card">
+        <h2>5. How the Greedy Algorithm Works</h2>
+
+        <ol>
+            <li>Read participants and their saved final scores.</li>
+            <li>Exclude participants without a saved score.</li>
+            <li>Sort eligible participants from highest score to lowest.</li>
+            <li>Select the highest-scoring remaining participant if a slot is available.</li>
+            <li>Repeat until all participants are examined or all slots are filled.</li>
+        </ol>
+
+        <p>
+            <strong>Time Complexity:</strong>
+            O(n log n), assuming sorting dominates.
+        </p>
+
+        <p>
+            <strong>Space Complexity:</strong>
+            O(n), depending on the implementation.
+        </p>
+    </section>
+
+</main>
+
+<script>
+    const slotsInput = document.getElementById("slots");
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const message = document.getElementById("message");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+
+    const liveCard = document.getElementById("liveCard");
+    const liveBody = document.getElementById("liveBody");
+    const decisionText = document.getElementById("decisionText");
+    const slotStatus = document.getElementById("slotStatus");
+
+    const participantSearch = document.getElementById("participantSearch");
+    const searchBtn = document.getElementById("searchBtn");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchResult = document.getElementById("searchResult");
+
+    const graphCard = document.getElementById("graphCard");
+    const scoreChart = document.getElementById("scoreChart");
+    const processedStat = document.getElementById("processedStat");
+    const selectedStat = document.getElementById("selectedStat");
+    const remainingStat = document.getElementById("remainingStat");
+
+    const finalCard = document.getElementById("finalCard");
+    const finalSummary = document.getElementById("finalSummary");
+    const finalBody = document.getElementById("finalBody");
+    const rejectedList = document.getElementById("rejectedList");
+    const missingSection = document.getElementById("missingSection");
+    const missingList = document.getElementById("missingList");
+    const conclusionText = document.getElementById("conclusionText");
+
+    let algorithmData = null;
+    let currentStep = 0;
+    let liveRows = [];
+
+    function addItem(list, text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+    }
+
+    function makeCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+        return cell;
+    }
+
+    // RESET THE DEMONSTRATION
+    function resetDemo() {
+        algorithmData = null;
+        currentStep = 0;
+        liveRows = [];
+
+        liveBody.replaceChildren();
+        finalBody.replaceChildren();
+        rejectedList.replaceChildren();
+        missingList.replaceChildren();
+        scoreChart.replaceChildren();
+
+        liveCard.hidden = true;
+        graphCard.hidden = true;
+        finalCard.hidden = true;
+        nextBtn.hidden = true;
+
+        startBtn.hidden = false;
+        startBtn.disabled = false;
+        startBtn.textContent = "Start Greedy Selection";
+
+        slotsInput.disabled = false;
+
+        progressBar.style.width = "0%";
+        progressText.textContent = "Waiting to start.";
+
+        message.textContent =
+            "Enter the number of slots and click Start Greedy Selection.";
+
+        decisionText.textContent =
+            "Click Next Step to process the first participant.";
+
+        slotStatus.textContent = "";
+
+        processedStat.textContent = "0";
+        selectedStat.textContent = "0";
+        remainingStat.textContent = "0";
+
+        missingSection.hidden = true;
+
+        participantSearch.value = "";
+        searchResult.hidden = true;
+        searchResult.replaceChildren();
+    }
+
+    // DRAW AND UPDATE THE SCORE BAR CHART
+    // DRAW AND UPDATE THE SCORE BAR CHART
+function renderScoreChart(activeIndex = -1) {
+    if (!algorithmData) return;
+
+    graphCard.hidden = false;
+    scoreChart.replaceChildren();
+
+    const steps = algorithmData.steps || [];
+    const selected = algorithmData.selected || [];
+
+    // Get IDs of participants selected by the backend.
+    const selectedIds = new Set(
+        selected.map(person => String(person.student_id))
+    );
+
+    // Find the highest valid score for chart scaling.
+    const scores = steps
+        .map(step => Number(step.participant?.final_score))
+        .filter(score => Number.isFinite(score));
+
+    const maxScore = Math.max(1, ...scores);
+    let selectedCount = 0;
+
+    steps.forEach(function(step, index) {
+        const person = step.participant || {};
+        const score = Number(person.final_score);
+        const id = String(person.student_id || "");
+
+        const processed = index < currentStep;
+        const isSelected = selectedIds.has(id);
+
+        if (processed && isSelected) {
+            selectedCount++;
+        }
+
+        // Create the participant's chart column.
+        const wrap = document.createElement("div");
+        wrap.className = "score-bar-wrap";
+
+        const value = document.createElement("div");
+        value.className = "score-value";
+        value.textContent = Number.isFinite(score)
+            ? score
+            : "N/A";
+
+        const bar = document.createElement("div");
+        bar.className = "score-bar";
+
+        const height = Number.isFinite(score)
+            ? Math.max(3, (score / maxScore) * 170)
+            : 3;
+
+        bar.style.setProperty("height", height + "px");
+
+        // Assign the correct colour based on algorithm progress.
+        let stateClass = "waiting";
+        let colour = "#94a3b8";
+        let status = "Waiting";
+
+        if (index === activeIndex) {
+            stateClass = "examining";
+            colour = "#f59e0b";
+            status = "Currently examining";
+
+        } else if (processed && isSelected) {
+            stateClass = "selected";
+            colour = "#22c55e";
+            status = "Selected";
+
+        } else if (processed) {
+            stateClass = "rejected";
+            colour = "#ef4444";
+            status = "Not selected";
+        }
+
+        // Remove old status classes before applying the new one.
+        bar.classList.remove(
+            "waiting",
+            "examining",
+            "selected",
+            "rejected"
+        );
+
+        bar.classList.add(stateClass);
+
+        // Apply the colour directly to the bar.
+        bar.style.setProperty(
+            "background-color",
+            colour,
+            "important"
+        );
+
+        bar.style.setProperty(
+            "background",
+            colour,
+            "important"
+        );
+
+        bar.style.setProperty("opacity", "1", "important");
+
+        bar.title = status + " — " +
+            (person.name || "Participant") +
+            " — Score: " +
+            (Number.isFinite(score) ? score : "N/A");
+
+        bar.setAttribute("aria-label", bar.title);
+
+        const name = document.createElement("div");
+        name.className = "score-name";
+        name.textContent =
+            (person.name || "Participant") +
+            (person.student_id
+                ? " (" + person.student_id + ")"
+                : "");
+
+        wrap.append(value, bar, name);
+        scoreChart.appendChild(wrap);
+    });
+
+    // Update the statistics below the graph.
+    processedStat.textContent = currentStep;
+    selectedStat.textContent = selectedCount;
+
+    remainingStat.textContent = Math.max(
+        0,
+        Number(algorithmData.slots || 0) - selectedCount
+    );
+}
+
+    // SEARCH PARTICIPANTS
+    function searchParticipant() {
+        if (!algorithmData) {
+            searchResult.hidden = false;
+            searchResult.textContent =
+                "Start Greedy Selection first, then search participants.";
+            return;
+        }
+
+        const query = participantSearch.value.trim().toLowerCase();
+
+        if (!query) {
+            searchResult.hidden = false;
+            searchResult.textContent =
+                "Enter a Student ID or participant name to search.";
+            return;
+        }
+
+        const steps = algorithmData.steps || [];
+
+        const matches = steps.filter(function(step) {
+            const person = step.participant || {};
+
+            const id = String(person.student_id || "").toLowerCase();
+            const name = String(person.name || "").toLowerCase();
+
+            return id.includes(query) || name.includes(query);
+        });
+
+        searchResult.hidden = false;
+        searchResult.replaceChildren();
+
+        if (matches.length === 0) {
+            searchResult.textContent =
+                "No eligible participant matched that search.";
+            return;
+        }
+
+        const heading = document.createElement("strong");
+
+        heading.textContent = matches.length === 1
+            ? "Participant found"
+            : matches.length + " participants found";
+
+        searchResult.appendChild(heading);
+
+        matches.forEach(function(step) {
+            const person = step.participant || {};
+
+            const detail = document.createElement("p");
+
+            const processed = steps
+                .slice(0, currentStep)
+                .includes(step);
+
+            detail.className = "search-result-item";
+
+            detail.textContent =
+                (person.name || "Unknown") +
+                " (" + (person.student_id || "Unknown ID") + ")" +
+                " — Score: " +
+                (person.final_score ?? "Not available") +
+                " — Rank: " + (step.step || "N/A") +
+                " — Status: " +
+                (processed
+                    ? String(step.action || "PROCESSED").toUpperCase()
+                    : "NOT YET PROCESSED");
+
+            searchResult.appendChild(detail);
+        });
+    }
+
+    searchBtn.addEventListener("click", searchParticipant);
+
+    participantSearch.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            searchParticipant();
+        }
+    });
+
+    clearSearchBtn.addEventListener("click", function() {
+        participantSearch.value = "";
+        searchResult.hidden = true;
+        searchResult.replaceChildren();
+        participantSearch.focus();
+    });
+
+    // START THE GREEDY ALGORITHM
+    startBtn.addEventListener("click", async function() {
+        const slots = Number(slotsInput.value);
+
+        if (!Number.isInteger(slots) || slots < 1) {
+            message.textContent =
+                "Please enter a whole number of slots greater than zero.";
+            return;
+        }
+
+        startBtn.disabled = true;
+        slotsInput.disabled = true;
+
+        message.textContent =
+            "Loading participant records and saved scores...";
+
+        try {
+            const response = await fetch(
+                "/phase4-greedy?slots=" + encodeURIComponent(slots)
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load selection data."
+                );
+            }
+
+            algorithmData = data;
+            currentStep = 0;
+            liveRows = [];
+
+            liveBody.replaceChildren();
+            finalBody.replaceChildren();
+            rejectedList.replaceChildren();
+            missingList.replaceChildren();
+
+            finalCard.hidden = true;
+
+            const steps = data.steps || [];
+
+            if (steps.length === 0) {
+                liveCard.hidden = false;
+                graphCard.hidden = false;
+
+                scoreChart.textContent =
+                    "No eligible participants to display.";
+
+                decisionText.textContent =
+                    "No eligible participants to process.";
+
+                message.textContent =
+                    "There are no participants with saved scores.";
+
+                processedStat.textContent = "0";
+                selectedStat.textContent = "0";
+                remainingStat.textContent = String(
+                    data.slots ?? slots
+                );
+
+                startBtn.disabled = false;
+                slotsInput.disabled = false;
+
+                return;
+            }
+
+            // CREATE THE PARTICIPANT RANKING TABLE
+            steps.forEach(function(step, index) {
+                const person = step.participant || {};
+                const row = document.createElement("tr");
+
+                makeCell(row, step.step || index + 1);
+                makeCell(row, person.student_id || "Unknown");
+                makeCell(row, person.name || "Unknown");
+
+                makeCell(
+                    row,
+                    person.final_score === undefined
+                        ? "No saved score"
+                        : person.final_score
+                );
+
+                const statusCell = document.createElement("td");
+                const badge = document.createElement("span");
+
+                badge.className = "status-badge pending-status";
+                badge.textContent = "Waiting";
+
+                statusCell.appendChild(badge);
+                row.appendChild(statusCell);
+
+                liveBody.appendChild(row);
+
+                liveRows.push({
+                    row: row,
+                    badge: badge,
+                    step: step
+                });
+            });
+
+            liveCard.hidden = false;
+            graphCard.hidden = false;
+            finalCard.hidden = true;
+
+            nextBtn.hidden = false;
+            nextBtn.disabled = false;
+
+            startBtn.hidden = true;
+
+            nextBtn.textContent = "Process First Participant →";
+
+            progressBar.style.width = "0%";
+
+            progressText.textContent =
+                "0 of " + steps.length + " participants processed.";
+
+            decisionText.textContent =
+                "The algorithm is ready. Click Next Step to examine the first participant.";
+
+            slotStatus.textContent =
+                "Available slots: " + data.slots +
+                " | Slots filled: 0" +
+                " | Slots remaining: " + data.slots;
+
+            message.textContent =
+                "Participants loaded. Click Next Step to begin.";
+
+            // SHOW GREY WAITING BARS BEFORE THE FIRST DECISION
+            renderScoreChart();
+
+            searchResult.hidden = true;
+            searchResult.replaceChildren();
+
+        } catch (error) {
+            message.textContent =
+                "Error: " +
+                (error.message || "Unable to start the algorithm.");
+
+            startBtn.disabled = false;
+            slotsInput.disabled = false;
+        }
+    });
+
+    // PROCESS ONE PARTICIPANT PER CLICK
+    nextBtn.addEventListener("click", function() {
+        if (!algorithmData) return;
+
+        const steps = algorithmData.steps || [];
+
+        if (currentStep < steps.length) {
+            const current = liveRows[currentStep];
+            const step = current.step;
+            const person = step.participant || {};
+
+            const action = String(step.action || "")
+                .trim()
+                .toUpperCase();
+
+            const name = person.name || "Unknown participant";
+            const id = person.student_id || "Unknown ID";
+            const score = person.final_score;
+            const reason = step.reason || "";
+
+            // REMOVE THE PREVIOUS ROW HIGHLIGHT
+            liveRows.forEach(function(item) {
+                item.row.classList.remove("current");
+            });
+
+            // HIGHLIGHT THE PARTICIPANT CURRENTLY BEING EXAMINED
+            current.row.classList.add("current");
+
+            if (action === "SELECTED") {
+                current.badge.textContent = "SELECTED";
+                current.badge.className =
+                    "status-badge selected-status";
+
+                decisionText.textContent =
+                    "Rank " + step.step + ": " +
+                    name + " (" + id + ")" +
+                    (score !== undefined
+                        ? " scored " + score + ". "
+                        : ". ") +
+                    "SELECTED. A competition slot was available. " +
+                    reason;
+
+            } else if (
+                [
+                    "NOT SELECTED",
+                    "NOT_SELECTED",
+                    "NOT-SELECTED",
+                    "REJECTED"
+                ].includes(action)
+            ) {
+                current.badge.textContent = "NOT SELECTED";
+                current.badge.className =
+                    "status-badge rejected-status";
+
+                decisionText.textContent =
+                    "Rank " + step.step + ": " +
+                    name + " (" + id + ")" +
+                    (score !== undefined
+                        ? " scored " + score + ". "
+                        : ". ") +
+                    "NOT SELECTED. " + reason;
+
+            } else {
+                current.badge.textContent = action || "PROCESSED";
+                current.badge.className =
+                    "status-badge pending-status";
+
+                decisionText.textContent =
+                    name + " (" + id + "): " + reason;
+            }
+
+            currentStep++;
+
+            // UPDATE PROGRESS
+            const percent = Math.round(
+                currentStep / steps.length * 100
+            );
+
+            progressBar.style.width = percent + "%";
+
+            progressText.textContent =
+                currentStep + " of " + steps.length +
+                " participants processed.";
+
+            // COUNT PARTICIPANTS SELECTED SO FAR
+            const selectedCount = liveRows.filter(
+                function(item, index) {
+                    return index < currentStep &&
+                        String(item.step.action || "")
+                            .trim()
+                            .toUpperCase() === "SELECTED";
+                }
+            ).length;
+
+            slotStatus.textContent =
+                "Available slots: " + algorithmData.slots +
+                " | Slots filled: " + selectedCount +
+                " | Slots remaining: " +
+                Math.max(0, algorithmData.slots - selectedCount);
+
+            /*
+             * UPDATE THE GRAPH.
+             * The current participant is orange while examining.
+             * After the next step, that participant becomes green
+             * or red according to the saved algorithm decision.
+             */
+            renderScoreChart(currentStep - 1);
+
+            if (currentStep < steps.length) {
+                nextBtn.textContent = "Next Step →";
+
+                message.textContent =
+                    "Participant " + currentStep +
+                    " processed. Click Next Step to continue.";
+
+            } else {
+                nextBtn.textContent = "Show Final Result";
+
+                message.textContent =
+                    "All participants processed. Click Show Final Result.";
+            }
+
+            // REFRESH SEARCH RESULTS IF SEARCH IS IN USE
+            if (participantSearch.value.trim()) {
+                searchParticipant();
+            }
+
+            return;
+        }
+
+        showFinalResult();
+    });
+
+    // DISPLAY FINAL RESULTS
+    function showFinalResult() {
+        if (!algorithmData) return;
+
+        const selected = algorithmData.selected || [];
+        const missing = algorithmData.missing_scores || [];
+        const steps = algorithmData.steps || [];
+
+        finalBody.replaceChildren();
+        rejectedList.replaceChildren();
+        missingList.replaceChildren();
+
+        // DISPLAY SELECTED PARTICIPANTS
+        selected.forEach(function(person, index) {
+            const row = document.createElement("tr");
+
+            makeCell(row, index + 1);
+            makeCell(row, person.student_id);
+            makeCell(row, person.name);
+            makeCell(row, person.final_score);
+
+            finalBody.appendChild(row);
+        });
+
+        // IDENTIFY SELECTED PARTICIPANT IDS
+        const selectedIds = new Set(
+            selected.map(function(person) {
+                return person.student_id;
+            })
+        );
+
+        // DISPLAY PARTICIPANTS WHO WERE NOT SELECTED
+        steps.forEach(function(step) {
+            const person = step.participant || {};
+
+            const action = String(step.action || "")
+                .trim()
+                .toUpperCase();
+
+            if (
+                [
+                    "NOT SELECTED",
+                    "NOT_SELECTED",
+                    "NOT-SELECTED",
+                    "REJECTED"
+                ].includes(action) &&
+                !selectedIds.has(person.student_id)
+            ) {
+                addItem(
+                    rejectedList,
+                    (person.name || "Unknown") +
+                    " (" + (person.student_id || "Unknown ID") + ")" +
+                    (person.final_score !== undefined
+                        ? " — Score: " + person.final_score
+                        : "") +
+                    ". " + (step.reason || "Not selected.")
+                );
+            }
+        });
+
+        // DISPLAY PARTICIPANTS WITHOUT SAVED SCORES
+        missing.forEach(function(person) {
+            addItem(
+                missingList,
+                (person.name || "Unknown") +
+                " (" + (person.student_id || "Unknown ID") + ")"
+            );
+        });
+
+        finalSummary.textContent =
+            "Available slots: " + algorithmData.slots +
+            " | Eligible participants: " + algorithmData.eligible_count +
+            " | Selected participants: " + selected.length;
+
+        missingSection.hidden = missing.length === 0;
+
+        conclusionText.textContent =
+            "The algorithm examined participants in score order and selected " +
+            selected.length + " eligible participant(s) for " +
+            algorithmData.slots + " available slot(s). " +
+            "This demonstrates a greedy choice: select the highest-scoring " +
+            "remaining eligible participant whenever a slot is available.";
+
+        finalCard.hidden = false;
+
+        /*
+         * Preserve the completed colours:
+         * selected participants stay green and rejected participants red.
+         */
+        graphCard.hidden = false;
+        renderScoreChart(-1);
+
+        nextBtn.hidden = true;
+
+        startBtn.hidden = false;
+        startBtn.disabled = false;
+        startBtn.textContent = "Run Again";
+
+        slotsInput.disabled = false;
+
+        message.textContent =
+            "Demonstration complete! The final selection is shown below.";
+
+        finalCard.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    // RESET BUTTON
+    resetBtn.addEventListener("click", resetDemo);
+
+    // INITIAL PAGE STATE
+    resetDemo();
+</script>
+
+</body>
+</html>

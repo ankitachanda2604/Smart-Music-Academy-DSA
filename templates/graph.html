@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Connection Graph | Smart Music Academy</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f3f6fb;color:#1e293b}
+.header{background:linear-gradient(135deg,#0f766e,#2563eb);color:white;text-align:center;padding:30px 15px}
+.header h1{font-size:30px;margin-bottom:9px}
+.header p{opacity:.95}
+.container{width:94%;max-width:1250px;margin:25px auto}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:22px;box-shadow:0 5px 20px #0f172a10}
+.card h2{color:#0f766e;margin-bottom:12px}
+.description{color:#64748b;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:white;border-radius:14px;padding:20px;text-align:center;box-shadow:0 4px 15px #0f172a0b}
+.stat strong{display:block;font-size:27px;color:#2563eb;margin-bottom:5px}
+.stat span{font-size:13px;color:#64748b}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+select,input{padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#1e293b}
+button{border:0;border-radius:9px;padding:11px 16px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{filter:brightness(.9);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-green{background:#0f766e}
+.btn-dark{background:#475569}
+.btn-red{background:#be123c}
+.graph-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+#graph{position:relative;width:100%;min-width:650px;height:500px}
+#connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edge{stroke:#94a3b8;stroke-width:2.5;transition:.25s}
+.edge.active{stroke:#0f766e;stroke-width:4}
+.edge.traversed{stroke:#2563eb;stroke-width:4}
+.node{position:absolute;transform:translate(-50%,-50%);width:135px;min-height:82px;border:2px solid #2563eb;background:white;border-radius:14px;padding:10px 7px;text-align:center;box-shadow:0 4px 12px #0f172a14;cursor:pointer;z-index:2;transition:background .2s,border-color .2s,box-shadow .2s}
+.node:hover{box-shadow:0 8px 18px #2563eb25}
+.node .sid{font-weight:bold;color:#2563eb;font-size:14px;overflow-wrap:anywhere}
+.node .sname{font-size:13px;font-weight:bold;margin-top:5px;overflow-wrap:anywhere}
+.node .instrument{font-size:12px;color:#64748b;margin-top:4px;overflow-wrap:anywhere}
+.node.selected{border:3px solid #0f766e;background:#ccfbf1}
+.node.current{border:4px solid #eab308;background:#fef3c7;box-shadow:0 0 0 5px #facc1535}
+.node.visited{border-color:#16a34a;background:#dcfce7}
+.node.isolated{border-style:dashed}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:#475569}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.blue{background:#2563eb}.green{background:#16a34a}.yellow{background:#eab308}.gray{background:#94a3b8}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:15px}
+.detail{background:#f8fafc;border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.detail small{display:block;color:#64748b;margin-bottom:6px}
+.detail strong{color:#0f766e}
+.algorithm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.algo-card{background:white;border-radius:15px;padding:22px;box-shadow:0 4px 15px #0f172a0b}
+.algo-card h3{margin-bottom:8px}
+.algo-card p{font-size:14px;color:#64748b;line-height:1.6}
+.result{padding:14px;margin-top:14px;background:#f1f5f9;border-radius:10px;min-height:50px;overflow-wrap:anywhere;line-height:1.8}
+.result .active-step{background:#facc15;color:#422006;padding:4px 7px;border-radius:5px}
+.progress{height:8px;background:#e2e8f0;border-radius:10px;margin-top:14px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:#0f766e;transition:width .25s}
+.adjacency{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.adj-item{padding:15px;border-radius:10px;background:#f8fafc;border-left:4px solid #2563eb;line-height:1.7;overflow-wrap:anywhere}
+.adj-item button{padding:5px 9px;font-size:12px;margin-right:5px}
+.empty{color:#64748b;padding:15px}
+#status{text-align:center;margin:18px 0;font-weight:bold;color:#0f766e}
+.footer{text-align:center;background:#111827;color:white;padding:20px;margin-top:35px;line-height:1.8}
+@media(max-width:700px){
+ .header h1{font-size:24px}
+ .stats{gap:8px}
+ .stat{padding:13px 5px}
+ .stat strong{font-size:22px}
+ .stat span{font-size:11px}
+ .algorithm-grid{grid-template-columns:1fr}
+ .card,.algo-card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>🌐 Student Connection Graph</h1>
+    <p>Smart Music Academy-New | Data Structures and Algorithms</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>🎵 About the Graph</h2>
+        <p class="description">
+            Each student is represented by a vertex. An edge connects two
+            students when they play the same instrument. Breadth-First Search
+            (BFS) explores level by level, while Depth-First Search (DFS)
+            explores a path before backtracking.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat"><strong id="studentCount">0</strong><span>Students</span></div>
+        <div class="stat"><strong id="edgeCount">0</strong><span>Connections</span></div>
+        <div class="stat"><strong id="isolatedCount">0</strong><span>Isolated Students</span></div>
+    </section>
+
+    <section class="card">
+        <h2>🕸️ Interactive Student Graph</h2>
+        <p class="description">
+            Click any student to inspect their details and connections.
+            Use BFS or DFS below to watch the graph traversal.
+        </p>
+
+        <div class="toolbar">
+            <label for="startStudent">Starting student:</label>
+            <select id="startStudent">
+                <option value="">Loading students...</option>
+            </select>
+            <button class="btn-green" id="bfsButton" onclick="startTraversal('bfs')">▶ Run BFS</button>
+            <button onclick="startTraversal('dfs')">▶ Run DFS</button>
+            <button class="btn-dark" onclick="resetTraversal()">↺ Reset</button>
+            <button class="btn-dark" onclick="loadGraph()">⟳ Refresh</button>
+        </div>
+
+        <div class="graph-wrap">
+            <div id="graph">
+                <svg id="connections" aria-label="Student connection lines"></svg>
+            </div>
+        </div>
+
+        <div class="legend">
+            <span><i class="dot blue"></i> Student</span>
+            <span><i class="dot green"></i> Visited</span>
+            <span><i class="dot yellow"></i> Current student</span>
+            <span><i class="dot gray"></i> Connection</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>👤 Selected Student</h2>
+        <p class="description">Click a student node to view their details.</p>
+        <div class="detail-grid" id="studentDetails">
+            <div class="detail">No student selected.</div>
+        </div>
+    </section>
+
+    <section class="algorithm-grid">
+        <div class="algo-card">
+            <h3 style="color:#2563eb">🔵 Breadth-First Search</h3>
+            <p>BFS uses a queue to visit neighbouring students before moving farther away.</p>
+            <div class="toolbar">
+                <button class="btn-green" onclick="startTraversal('bfs')">Start BFS</button>
+            </div>
+            <div class="result" id="bfsResult">Ready to start.</div>
+            <div class="progress"><div class="progress-fill" id="bfsProgress"></div></div>
+        </div>
+
+        <div class="algo-card">
+            <h3 style="color:#0f766e">🟢 Depth-First Search</h3>
+            <p>DFS follows one path as far as possible before returning to explore another path.</p>
+            <div class="toolbar">
+                <button class="btn-green" onclick="startTraversal('dfs')">Start DFS</button>
+            </div>
+            <div class="result" id="dfsResult">Ready to start.</div>
+            <div class="progress"><div class="progress-fill" id="dfsProgress"></div></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>📋 Adjacency List</h2>
+        <p class="description">
+            The adjacency list stores the IDs of students directly connected to each student.
+        </p>
+        <div class="adjacency" id="adjacency" style="margin-top:15px">
+            <div class="empty">Loading connections...</div>
+        </div>
+    </section>
+
+    <div id="status" role="status">Loading graph data...</div>
+
+    <div class="toolbar" style="justify-content:center">
+        <button onclick="location.href='/'">🏠 Dashboard</button>
+        <button onclick="location.href='/championship.html'">🌳 Binary Tree</button>
+        <button onclick="location.href='/tree-traversal.html'">🔄 Tree Traversal</button>
+    </div>
+
+</main>
+
+<footer class="footer">
+    Smart Music Academy-New<br>
+    DSA Project | Graph, BFS and DFS
+</footer>
+
+<script>
+"use strict";
+
+let students = [];
+let adjacency = {};
+let nodeElements = {};
+let edgeElements = {};
+let traversalTimer = null;
+let traversalToken = 0;
+let currentTraversal = null;
+let selectedId = null;
+let visitedSet = new Set();
+
+const $ = id => document.getElementById(id);
+
+function safeText(value) {
+    return String(value ?? "");
+}
+
+async function loadGraph() {
+    stopAnimation();
+    $("status").textContent = "Loading graph data...";
+
+    try {
+        const response = await fetch("/graph-data", {cache: "no-store"});
+        if (!response.ok) throw new Error("Graph API returned HTTP " + response.status);
+
+        const data = await response.json();
+        if (!data.success) throw new Error(data.error || "Unable to load graph.");
+
+        students = Array.isArray(data.students) ? data.students : [];
+        adjacency = data.adjacency_list || data.graph || {};
+
+        // Keep only students with valid IDs and ensure every student is a vertex.
+        students = students.filter(s => s && s.student_id);
+        for (const student of students) {
+            if (!Array.isArray(adjacency[student.student_id])) {
+                adjacency[student.student_id] = [];
+            }
+        }
+
+        for (const id of Object.keys(adjacency)) {
+    const neighbours = Array.isArray(adjacency[id])
+        ? adjacency[id]
+        : [];
+
+    adjacency[id] = [...new Set(
+        neighbours.map(neighbour => {
+            return typeof neighbour === "object"
+                ? String(neighbour.student_id ?? neighbour.id ?? "")
+                : String(neighbour);
+        })
+    )].filter(neighbour =>
+        neighbour &&
+        neighbour !== id &&
+        Object.prototype.hasOwnProperty.call(adjacency, neighbour)
+    );
+}
+
+        populateStartSelect();
+        updateStats();
+        drawGraph();
+        displayAdjacency();
+        resetTraversal();
+
+        $("status").textContent =
+            "✅ Graph loaded: " + students.length + " students.";
+
+        if (students.length) selectStudent(students[0].student_id);
+
+    } catch (error) {
+        console.error(error);
+        $("status").textContent = "❌ " + error.message +
+            " Check that app.py and graph.py are saved and the server is running.";
+    }
+}
+
+function populateStartSelect() {
+    const select = $("startStudent");
+    select.replaceChildren();
+
+    for (const student of students) {
+        const option = document.createElement("option");
+        option.value = student.student_id;
+        option.textContent = student.student_id + " — " + (student.name || "Unnamed");
+        select.appendChild(option);
+    }
+}
+
+function updateStats() {
+    $("studentCount").textContent = students.length;
+
+    let totalEdges = 0;
+    let isolated = 0;
+
+    for (const id of Object.keys(adjacency)) {
+        const neighbours = adjacency[id] || [];
+        totalEdges += neighbours.length;
+        if (neighbours.length === 0) isolated++;
+    }
+
+    $("edgeCount").textContent = totalEdges / 2;
+    $("isolatedCount").textContent = isolated;
+}
+
+// Position nodes dynamically, so new students appear automatically.
+function getPositions() {
+    const graph = $("graph");
+    const width = Math.max(650, graph.clientWidth);
+    const height = Math.max(500, graph.clientHeight);
+    const ids = Object.keys(adjacency);
+    const positions = {};
+
+    if (!ids.length) return positions;
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const radiusX = Math.max(170, width * 0.38);
+    const radiusY = Math.max(150, height * 0.36);
+
+    ids.forEach((id, index) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * index / ids.length);
+        positions[id] = {
+            x: cx + radiusX * Math.cos(angle),
+            y: cy + radiusY * Math.sin(angle)
+        };
+    });
+
+    return positions;
+}
+
+function drawGraph() {
+    const graph = $("graph");
+    const svg = $("connections");
+    graph.querySelectorAll(".node").forEach(node => node.remove());
+    svg.replaceChildren();
+    nodeElements = {};
+    edgeElements = {};
+
+    const width = Math.max(650, graph.clientWidth);
+    const height = Math.max(500, graph.clientHeight);
+    graph.style.height = height + "px";
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    const positions = getPositions();
+
+    // Draw each undirected edge once.
+    for (const id of Object.keys(adjacency)) {
+        for (const neighbour of adjacency[id]) {
+            const key = edgeKey(id, neighbour);
+            if (edgeElements[key] || !positions[id] || !positions[neighbour]) continue;
+
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", positions[id].x);
+            line.setAttribute("y1", positions[id].y);
+            line.setAttribute("x2", positions[neighbour].x);
+            line.setAttribute("y2", positions[neighbour].y);
+            line.setAttribute("class", "edge");
+            svg.appendChild(line);
+            edgeElements[key] = line;
+        }
+    }
+
+    for (const id of Object.keys(adjacency)) {
+        const student = students.find(s => s.student_id === id) || {};
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "node";
+        node.style.left = positions[id].x + "px";
+        node.style.top = positions[id].y + "px";
+        node.setAttribute("aria-label", "Select student " + id);
+
+        const sid = document.createElement("div");
+        sid.className = "sid";
+        sid.textContent = id;
+
+        const name = document.createElement("div");
+        name.className = "sname";
+        name.textContent = student.name || "Unknown student";
+
+        const instrument = document.createElement("div");
+        instrument.className = "instrument";
+        instrument.textContent = student.instrument || "No instrument";
+
+        node.append(sid, name, instrument);
+        node.addEventListener("click", () => selectStudent(id));
+
+        if (!(adjacency[id] || []).length) node.classList.add("isolated");
+
+        graph.appendChild(node);
+        nodeElements[id] = node;
+    }
+
+    applyHighlights();
+}
+
+function edgeKey(a, b) {
+    return [a, b].sort().join("|||");
+}
+
+function selectStudent(id) {
+    selectedId = id;
+    $("startStudent").value = id;
+
+    const student = students.find(s => s.student_id === id) || {};
+    const neighbours = adjacency[id] || [];
+
+    $("studentDetails").replaceChildren();
+
+    const details = [
+        ["Student ID", id],
+        ["Name", student.name || "Unknown"],
+        ["Instrument", student.instrument || "Unknown"],
+        ["Direct connections", neighbours.length],
+        ["Connected students", neighbours.length ? neighbours.join(", ") : "None"]
+    ];
+
+    for (const [label, value] of details) {
+        const box = document.createElement("div");
+        box.className = "detail";
+
+        const small = document.createElement("small");
+        small.textContent = label;
+
+        const strong = document.createElement("strong");
+        strong.textContent = safeText(value);
+
+        box.append(small, strong);
+        $("studentDetails").appendChild(box);
+    }
+
+    applyHighlights();
+}
+
+function applyHighlights() {
+    for (const [id, node] of Object.entries(nodeElements)) {
+        node.classList.toggle("selected", id === selectedId);
+        node.classList.toggle("visited", visitedSet.has(id));
+        node.classList.toggle("current",
+            currentTraversal && currentTraversal.current === id);
+    }
+
+    for (const [key, line] of Object.entries(edgeElements)) {
+        line.classList.remove("active", "traversed");
+
+        if (selectedId) {
+            const [a, b] = key.split("|||");
+            if (a === selectedId || b === selectedId) line.classList.add("active");
+        }
+
+        if (currentTraversal) {
+            const [a, b] = key.split("|||");
+            if (visitedSet.has(a) && visitedSet.has(b)) line.classList.add("traversed");
+        }
+    }
+}
+
+function displayAdjacency() {
+    const container = $("adjacency");
+    container.replaceChildren();
+
+    for (const id of Object.keys(adjacency)) {
+        const item = document.createElement("div");
+        item.className = "adj-item";
+
+        const strong = document.createElement("strong");
+        strong.textContent = id;
+
+        const text = document.createElement("div");
+        text.textContent = "→ " +
+            (adjacency[id].length ? adjacency[id].join(", ") : "No connection");
+
+        const button = document.createElement("button");
+        button.textContent = "Select";
+        button.style.marginTop = "8px";
+        button.addEventListener("click", () => selectStudent(id));
+
+        item.append(strong, text, button);
+        container.appendChild(item);
+    }
+
+    if (!Object.keys(adjacency).length) {
+        container.textContent = "No student data available.";
+    }
+}
+
+// Calculate the traversal order from the actual adjacency list.
+function calculateTraversal(start, algorithm) {
+    if (!Object.prototype.hasOwnProperty.call(adjacency, start)) return [];
+
+    const visited = new Set();
+    const result = [];
+
+    if (algorithm === "bfs") {
+        const queue = [start];
+        visited.add(start);
+
+        while (queue.length) {
+            const current = queue.shift();
+            result.push(current);
+
+            for (const neighbour of (adjacency[current] || [])) {
+                if (!visited.has(neighbour)) {
+                    visited.add(neighbour);
+                    queue.push(neighbour);
+                }
+            }
+        }
+    } else {
+        function visit(current) {
+            visited.add(current);
+            result.push(current);
+
+            for (const neighbour of (adjacency[current] || [])) {
+                if (!visited.has(neighbour)) visit(neighbour);
+            }
+        }
+        visit(start);
+    }
+
+    return result;
+}
+
+function startTraversal(algorithm) {
+    stopAnimation();
+
+    const start = $("startStudent").value;
+    if (!start || !Object.prototype.hasOwnProperty.call(adjacency, start)) {
+        $("status").textContent = "Select a valid starting student.";
+        return;
+    }
+
+    selectStudent(start);
+
+    const result = calculateTraversal(start, algorithm);
+    const token = traversalToken;
+    let index = 0;
+
+    visitedSet = new Set();
+    currentTraversal = {current: null, algorithm};
+    updateTraversalResult(algorithm, result, -1);
+    applyHighlights();
+
+    const speed = 900;
+
+    function step() {
+        if (token !== traversalToken) return;
+
+        if (index >= result.length) {
+            currentTraversal = null;
+            applyHighlights();
+            $("status").textContent =
+                "✅ " + algorithm.toUpperCase() + " finished. Visited " +
+                result.length + " reachable students.";
+            return;
+        }
+
+        const current = result[index];
+        visitedSet.add(current);
+        currentTraversal.current = current;
+
+        updateTraversalResult(algorithm, result, index);
+        applyHighlights();
+
+        $("status").textContent =
+            algorithm.toUpperCase() + " visiting " + current +
+            " (" + (index + 1) + " of " + result.length + ")";
+
+        index++;
+        traversalTimer = setTimeout(step, speed);
+    }
+
+    step();
+}
+
+function updateTraversalResult(algorithm, result, activeIndex) {
+    const resultElement = $(algorithm + "Result");
+    resultElement.replaceChildren();
+
+    if (!result.length) {
+        resultElement.textContent = "No students to visit.";
+        return;
+    }
+
+    result.forEach((id, index) => {
+        if (index > 0) resultElement.appendChild(document.createTextNode(" → "));
+
+        const item = document.createElement("span");
+        item.textContent = id;
+
+        if (index === activeIndex) item.className = "active-step";
+        resultElement.appendChild(item);
+    });
+
+    const progress = activeIndex < 0 ? 0 : ((activeIndex + 1) / result.length) * 100;
+    $(algorithm + "Progress").style.width = progress + "%";
+}
+
+function stopAnimation() {
+    traversalToken++;
+    if (traversalTimer !== null) clearTimeout(traversalTimer);
+    traversalTimer = null;
+    currentTraversal = null;
+}
+
+function resetTraversal() {
+    stopAnimation();
+    visitedSet = new Set();
+
+    $("bfsResult").textContent = "Ready to start.";
+    $("dfsResult").textContent = "Ready to start.";
+    $("bfsProgress").style.width = "0%";
+    $("dfsProgress").style.width = "0%";
+
+    applyHighlights();
+    $("status").textContent = "Graph ready. Select a student and run BFS or DFS.";
+}
+
+window.addEventListener("resize", () => {
+    if (students.length) drawGraph();
+});
+
+$("startStudent").addEventListener("change", event => {
+    selectStudent(event.target.value);
+});
+
+loadGraph();
+</script>
+
+</body>
+</html>

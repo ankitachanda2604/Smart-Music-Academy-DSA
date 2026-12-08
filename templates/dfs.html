@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DFS - Smart Music Academy</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .dfs-container {
+            padding: 30px;
+        }
+
+        .dfs-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .dfs-card h1 {
+            margin-top: 0;
+        }
+
+        select,
+        button {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .step {
+            display: inline-block;
+            background: #eef5ff;
+            padding: 12px 18px;
+            margin: 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .recursion-box {
+            background: #f1f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dfs-container">
+
+    <div class="dfs-card">
+
+        <h1>🌳 Depth First Search (DFS)</h1>
+
+        <p>
+            DFS explores the music academy graph by going
+            <b>deep into one connection before coming back</b>.
+        </p>
+
+        <p>
+            In this project, DFS uses <b>recursion</b> to visit connected students.
+        </p>
+
+
+        <div>
+
+            <label>
+                <b>Select Starting Student:</b>
+            </label>
+
+            <select id="startStudent">
+
+                <option value="">
+                    Loading students...
+                </option>
+
+            </select>
+
+            <button onclick="runDFS()">
+                Run DFS
+            </button>
+
+        </div>
+
+
+        <div id="result" class="result"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadStudents() {
+
+    const response = await fetch("/students");
+
+    const students = await response.json();
+
+    const select =
+        document.getElementById("startStudent");
+
+    select.innerHTML = "";
+
+    students.forEach(student => {
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            student.student_id;
+
+        option.textContent =
+            student.student_id +
+            " - " +
+            student.name;
+
+        select.appendChild(option);
+
+    });
+
+}
+
+
+async function runDFS() {
+
+    const start =
+        document.getElementById("startStudent").value;
+
+
+    if (!start) {
+
+        alert("Please select a student.");
+
+        return;
+    }
+
+
+    const response =
+        await fetch(
+            "/dfs-data?start=" +
+            encodeURIComponent(start)
+        );
+
+
+    const data =
+        await response.json();
+
+
+    if (data.error) {
+
+        document.getElementById("result").innerHTML =
+            `<p style="color:red">${data.error}</p>`;
+
+        return;
+    }
+
+
+    let traversalHTML = "";
+
+
+    data.traversal.forEach(
+        (student, index) => {
+
+            traversalHTML +=
+                `<span class="step">
+                    ${student}
+                </span>`;
+
+
+            if (
+                index <
+                data.traversal.length - 1
+            ) {
+
+                traversalHTML +=
+                    `<span class="arrow">
+                        →
+                    </span>`;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById("result").innerHTML = `
+
+        <div class="info-box">
+
+            <h3>🎵 Starting Student</h3>
+
+            <p>
+                <b>${data.start}</b>
+                - ${data.start_name}
+            </p>
+
+            <p>
+                Instrument:
+                <b>${data.instrument}</b>
+            </p>
+
+        </div>
+
+
+        <div class="info-box">
+
+            <h3>🔗 Connected Students</h3>
+
+            <p>
+                ${
+                    data.connections.length > 0
+                    ? data.connections.join(" , ")
+                    : "No connected students"
+                }
+            </p>
+
+        </div>
+
+
+        <div class="info-box">
+
+            <h3>🚶 DFS Traversal Order</h3>
+
+            <div>
+                ${traversalHTML}
+            </div>
+
+        </div>
+
+
+        <div class="recursion-box">
+
+            <h3>🔄 How DFS Works Here</h3>
+
+            <p>
+                1. Start from the selected student.
+            </p>
+
+            <p>
+                2. Check a connected student.
+            </p>
+
+            <p>
+                3. Go deeper into that student's connection.
+            </p>
+
+            <p>
+                4. DFS uses recursion to continue.
+            </p>
+
+            <p>
+                5. When there are no more unvisited
+                connections, it comes back.
+            </p>
+
+        </div>
+
+    `;
+
+}
+
+
+loadStudents();
+
+</script>
+
+</body>
+
+</html>

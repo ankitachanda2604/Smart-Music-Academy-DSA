@@ -1,0 +1,52 @@
+[
+    {
+        "student_id": "S001",
+        "name": "Ankita Chanda",
+        "vocal": 57.0,
+        "rhythm": 99.0,
+        "final_score": 220.5,
+        "infix": "(57.0 * 3) + (99.0 / 2)",
+        "postfix": "57.0 3 * 99.0 2 / +",
+        "date": "2026-11-04 11:55:07"
+    },
+    {
+        "student_id": "S002",
+        "name": "Rahul Kumar",
+        "vocal": 82.0,
+        "rhythm": 70.0,
+        "final_score": 281.0,
+        "infix": "(82.0 * 3) + (70.0 / 2)",
+        "postfix": "82.0 3 * 70.0 2 / +",
+        "date": "2026-09-28 23:26:18"
+    },
+    {
+        "student_id": "S003",
+        "name": "Priya Sharma",
+        "vocal": 75.0,
+        "rhythm": 70.0,
+        "final_score": 260.0,
+        "infix": "(75.0 * 3) + (70.0 / 2)",
+        "postfix": "75.0 3 * 70.0 2 / +",
+        "date": "2026-09-28 23:26:36"
+    },
+    {
+        "student_id": "S004",
+        "name": "Arijit Singh",
+        "vocal": 88.0,
+        "rhythm": 85.0,
+        "final_score": 306.5,
+        "infix": "(88.0 * 3) + (85.0 / 2)",
+        "postfix": "88.0 3 * 85.0 2 / +",
+        "date": "2026-09-28 23:26:58"
+    },
+    {
+        "student_id": "S1002",
+        "name": "KATHA",
+        "vocal": 72.0,
+        "rhythm": 80.0,
+        "final_score": 256.0,
+        "infix": "(72.0 * 3) + (80.0 / 2)",
+        "postfix": "72.0 3 * 80.0 2 / +",
+        "date": "2026-09-28 23:27:17"
+    }
+]

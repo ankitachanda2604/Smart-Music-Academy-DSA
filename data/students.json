@@ -1,0 +1,38 @@
+[
+    {
+        "student_id": "S001",
+        "name": "Ankita Chanda",
+        "instrument": "Vocal",
+        "registration_date": "2026-09-15"
+    },
+    {
+        "student_id": "S002",
+        "name": "Rahul Kumar",
+        "instrument": "Guitar",
+        "registration_date": "2026-09-15"
+    },
+    {
+        "student_id": "S003",
+        "name": "Priya Sharma",
+        "instrument": "Piano",
+        "registration_date": "2026-09-15"
+    },
+    {
+        "student_id": "S004",
+        "name": "Arijit Singh",
+        "instrument": "Vocal",
+        "registration_date": "2026-09-15"
+    },
+    {
+        "student_id": "S1002",
+        "name": "KATHA",
+        "instrument": "Guitar",
+        "registration_date": "2005-07-26"
+    },
+    {
+        "student_id": "S1005",
+        "name": "PINKI",
+        "instrument": "Keyboard",
+        "registration_date": "2026-09-18"
+    }
+]

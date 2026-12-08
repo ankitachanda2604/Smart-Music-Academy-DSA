@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Phase 4 - Time Complexity Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            background: #f4f6ff;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: #243b67;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .intro {
+            line-height: 1.7;
+        }
+
+        .button {
+            background: #294d91;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .button:hover {
+            background: #1c3568;
+        }
+
+        .message {
+            background: #eef3ff;
+            padding: 13px;
+            margin-top: 15px;
+            border-radius: 7px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .step {
+            background: #f4f6ff;
+            border-left: 4px solid #294d91;
+            padding: 15px;
+            border-radius: 7px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #294d91;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f3f6fb;
+        }
+
+        .bar-row {
+            margin: 20px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .bar-track {
+            background: #e5e7eb;
+            height: 25px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            background: #4169b2;
+            transition: width 0.5s;
+        }
+
+        .note {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container">
+
+    <a class="back-link" href="/phase4.html">
+        ← Back to Phase 4 Greedy Algorithm
+    </a>
+
+    <h1>Phase 4: Time Complexity Analyzer</h1>
+
+    <p class="intro">
+        This page helps us understand how the time taken by sorting
+        and participant selection changes when the number of participants
+        increases in Smart Music Academy.
+    </p>
+
+    <section class="card">
+        <h2>1. What are we testing?</h2>
+
+        <p>
+            Imagine our singing competition has many participants.
+            We want to know whether processing their scores takes
+            more time as the participant list becomes larger.
+        </p>
+
+        <div class="steps">
+            <div class="step">
+                <h3>Step 1: Prepare</h3>
+                <p>
+                    Create sample participants with scores.
+                    These are test records, not your saved student records.
+                </p>
+            </div>
+
+            <div class="step">
+                <h3>Step 2: Sort scores</h3>
+                <p>
+                    Arrange the scores from highest to lowest,
+                    so the highest-scoring singers come first.
+                </p>
+            </div>
+
+            <div class="step">
+                <h3>Step 3: Select participants</h3>
+                <p>
+                    Go through the sorted list and select participants
+                    until the available slots are filled.
+                </p>
+            </div>
+
+            <div class="step">
+                <h3>Step 4: Measure time</h3>
+                <p>
+                    Record how many milliseconds the sorting and
+                    selection operations take.
+                </p>
+            </div>
+        </div>
+
+        <p><strong>Test sizes:</strong> 100, 500, 1,000, 2,000 and 5,000 participants.</p>
+
+        <button class="button" id="runBtn" type="button">
+            Run Time Complexity Analysis
+        </button>
+
+        <div class="message" id="message" role="status" aria-live="polite">
+            Click the button to start the experiment.
+        </div>
+    </section>
+
+    <section class="card" id="resultsCard" hidden>
+        <h2>2. What do the results tell us?</h2>
+
+        <p>
+            The table shows the measured execution time for different
+            test sizes. Lower times mean the operation finished faster.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Participants</th>
+                        <th>Sorting time (ms)</th>
+                        <th>Selection time (ms)</th>
+                        <th>Total time (ms)</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+
+        <p class="note">
+            A millisecond is one-thousandth of a second.
+            These are measured times, so they may change between runs.
+        </p>
+    </section>
+
+    <section class="card" id="chartCard" hidden>
+        <h2>3. See how the time changes</h2>
+
+        <p>
+            Each bar represents the total measured time for one test size.
+            Longer bars mean more time was needed in that experiment.
+        </p>
+
+        <div id="chart"></div>
+
+        <p id="chartExplanation" class="message"></p>
+    </section>
+
+    <section class="card">
+        <h2>4. What is Time Complexity?</h2>
+
+        <p>
+            Time complexity describes how the amount of work an
+            algorithm needs grows when the input becomes larger.
+            It is different from measuring exact seconds on a computer.
+        </p>
+
+        <div class="step">
+            <h3>Sorting: O(n log n)</h3>
+            <p>
+                This is the expected time complexity of an efficient
+                comparison-based sorting algorithm, such as Merge Sort.
+                Here, n means the number of participants.
+            </p>
+        </div>
+
+        <div class="step" style="margin-top: 12px;">
+            <h3>Selection: O(n)</h3>
+            <p>
+                After sorting, checking participants one by one to fill
+                the available slots takes linear time in the number of
+                participants in this implementation.
+            </p>
+        </div>
+
+        <div class="step" style="margin-top: 12px;">
+            <h3>Combined sorting and selection</h3>
+            <p>
+                Sorting takes O(n log n), and the selection pass takes
+                O(n). Together, these stages take O(n log n), assuming
+                the participant records are already prepared for processing.
+            </p>
+        </div>
+
+        <p class="note">
+            Important: this experiment measures the sorting and selection
+            stages using generated test data and a score lookup. It does
+            not measure every operation in the full Greedy Algorithm
+            implementation.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>5. Final conclusion</h2>
+
+        <p id="conclusion">
+            Run the experiment to see the measured results and understand
+            how execution time changes with the number of participants.
+        </p>
+
+        <p>
+            <strong>Connection to our project:</strong>
+            Smart Music Academy uses the Greedy Algorithm to select
+            the highest-scoring eligible participants when competition
+            slots are limited. This analyzer is an additional experiment
+            to study the performance of its sorting and selection stages.
+        </p>
+    </section>
+
+</main>
+
+<script>
+    const runBtn = document.getElementById("runBtn");
+    const message = document.getElementById("message");
+    const resultsCard = document.getElementById("resultsCard");
+    const chartCard = document.getElementById("chartCard");
+    const resultsBody = document.getElementById("resultsBody");
+    const chart = document.getElementById("chart");
+    const chartExplanation = document.getElementById("chartExplanation");
+    const conclusion = document.getElementById("conclusion");
+
+    function formatTime(value) {
+        const number = Number(value);
+        return Number.isFinite(number) ? number.toFixed(4) : "N/A";
+    }
+
+    runBtn.addEventListener("click", async function () {
+        runBtn.disabled = true;
+        message.textContent = "Running the experiment. Please wait...";
+
+        try {
+            const response = await fetch("/complexity-analysis");
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "The analysis could not be completed."
+                );
+            }
+
+            const results = data.results || [];
+
+            if (results.length === 0) {
+                throw new Error("No measurement results were returned.");
+            }
+
+            resultsBody.replaceChildren();
+            chart.replaceChildren();
+
+            results.forEach(function (item) {
+                const row = document.createElement("tr");
+
+                [
+                    item.participants,
+                    formatTime(item.sorting_ms),
+                    formatTime(item.selection_ms),
+                    formatTime(item.total_ms)
+                ].forEach(function (value) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                resultsBody.appendChild(row);
+            });
+
+            const maxTime = Math.max(
+                ...results.map(function (item) {
+                    return Number(item.total_ms) || 0;
+                }),
+                0.0001
+            );
+
+            results.forEach(function (item) {
+                const row = document.createElement("div");
+                row.className = "bar-row";
+
+                const label = document.createElement("div");
+                label.className = "bar-label";
+
+                const size = document.createElement("strong");
+                size.textContent = item.participants + " participants";
+
+                const time = document.createElement("span");
+                time.textContent = formatTime(item.total_ms) + " ms";
+
+                label.append(size, time);
+
+                const track = document.createElement("div");
+                track.className = "bar-track";
+
+                const bar = document.createElement("div");
+                bar.className = "bar";
+
+                const measuredTime = Math.max(
+                    0,
+                    Number(item.total_ms) || 0
+                );
+
+                bar.style.width =
+                    Math.max(0, measuredTime / maxTime * 100) + "%";
+
+                track.appendChild(bar);
+                row.append(label, track);
+                chart.appendChild(row);
+            });
+
+            resultsCard.hidden = false;
+            chartCard.hidden = false;
+
+            const first = results[0];
+            const last = results[results.length - 1];
+
+            chartExplanation.textContent =
+                "The experiment increased the test size from " +
+                first.participants + " to " + last.participants +
+                " participants. Compare the bars to see how the measured " +
+                "execution time changed.";
+
+            conclusion.textContent =
+                "The experiment completed for " + results.length +
+                " different input sizes. The results show the measured " +
+                "time for sorting and selection on generated test data. " +
+                "These timings illustrate performance; the theoretical " +
+                "time complexity explains how the amount of work grows " +
+                "as the input size increases.";
+
+            message.textContent =
+                "Analysis completed successfully. Scroll down to read the results.";
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+        } finally {
+            runBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

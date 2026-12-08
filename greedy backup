@@ -1,0 +1,110 @@
+
+"""
+Phase 4: Greedy Algorithm
+Intelligent Participant Selection
+Smart Music Academy-New
+"""
+
+
+def select_participants(students, scores, slots):
+    """
+    Select participants with the highest final scores.
+
+    Greedy choice:
+    Select the highest-scoring available participant first.
+    """
+
+    if not isinstance(slots, int) or isinstance(slots, bool) or slots < 1:
+        return {
+            "success": False,
+            "message": "Number of slots must be a positive integer."
+        }
+
+    # Match saved scores with registered students.
+    student_lookup = {
+        student.get("student_id"): student
+        for student in students
+        if student.get("student_id")
+    }
+
+    eligible = []
+    missing_scores = []
+
+    for student in students:
+        student_id = student.get("student_id")
+
+        matching_score = next(
+            (
+                score for score in scores
+                if score.get("student_id") == student_id
+                and score.get("final_score") is not None
+            ),
+            None
+        )
+
+        if matching_score is None:
+            missing_scores.append({
+                "student_id": student_id,
+                "name": student.get("name", "Unknown")
+            })
+            continue
+
+        try:
+            final_score = float(matching_score["final_score"])
+        except (TypeError, ValueError):
+            continue
+
+        eligible.append({
+            "student_id": student_id,
+            "name": student.get("name", "Unknown"),
+            "final_score": final_score
+        })
+
+    if not eligible:
+        return {
+            "success": False,
+            "message": "No participants have valid saved scores."
+        }
+
+    # Sort highest score first.
+    eligible.sort(
+        key=lambda participant: participant["final_score"],
+        reverse=True
+    )
+
+    # Greedy selection: take the best participant at each step.
+    selected = []
+    steps = []
+
+    for index, participant in enumerate(eligible):
+        if len(selected) < slots:
+            selected.append(participant)
+
+            steps.append({
+                "step": len(steps) + 1,
+                "action": "SELECTED",
+                "participant": participant,
+                "reason": (
+                    "Highest remaining score; "
+                    "a competition slot is available."
+                )
+            })
+        else:
+            steps.append({
+                "step": len(steps) + 1,
+                "action": "NOT SELECTED",
+                "participant": participant,
+                "reason": "All competition slots are filled."
+            })
+
+    return {
+        "success": True,
+        "algorithm": "Greedy Algorithm",
+        "slots": slots,
+        "eligible_count": len(eligible),
+        "selected": selected,
+        "steps": steps,
+        "missing_scores": missing_scores,
+        "time_complexity": "O(n log n)",
+        "space_complexity": "O(n)"
+    }

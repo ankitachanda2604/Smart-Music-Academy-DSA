@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort | Smart Music Academy</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263248;
+        }
+
+        .main-content {
+            max-width: 1150px;
+            margin: 25px auto;
+            padding: 20px;
+        }
+
+        .module-card, .welcome-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        button {
+            padding: 10px 17px;
+            margin: 5px;
+            border: none;
+            border-radius: 7px;
+            background: #344f83;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #23385f;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 8px;
+        }
+
+        .status {
+            background: #edf2ff;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .student-card {
+            min-width: 135px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            border-radius: 9px;
+            background: #e9edf5;
+            transition: 0.3s;
+        }
+
+        .student-card strong,
+        .student-card small {
+            display: block;
+            margin: 6px 0;
+        }
+
+        .current {
+            background: #fff0c9;
+            border-color: #e3a52d;
+        }
+
+        .comparing {
+            background: #dceaff;
+            border-color: #4782d3;
+        }
+
+        .shifted {
+            background: #f9dddd;
+            border-color: #d66b6b;
+        }
+
+        .sorted {
+            background: #d9f3e3;
+            border-color: #4aaf78;
+        }
+
+        .progress-container {
+            height: 12px;
+            background: #e2e5ec;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: #4aaf78;
+            transition: width 0.3s;
+        }
+
+        .log {
+            background: #f6f7fa;
+            padding: 11px;
+            margin: 7px 0;
+            border-radius: 6px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #344f83;
+            color: white;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .legend span {
+            padding: 7px 10px;
+            border-radius: 5px;
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-content">
+
+    <h1>🏆 Competition Score Sorting</h1>
+
+    <p>
+        Use the Insertion Sort algorithm to arrange students
+        according to their competition scores.
+    </p>
+
+    <div class="welcome-card">
+        <h2>Insertion Sort Visualization</h2>
+        <p>
+            Insertion Sort places each participant in the correct
+            position by comparing scores and shifting records.
+        </p>
+    </div>
+
+    <div class="module-card">
+        <h2>Sorting Controls</h2>
+
+        <label for="order">Choose Sorting Order:</label>
+
+        <select id="order">
+            <option value="desc">Highest to Lowest</option>
+            <option value="asc">Lowest to Highest</option>
+        </select>
+
+        <button onclick="loadScores()">Refresh Scores</button>
+        <button onclick="startSorting()">Start Sorting</button>
+        <button onclick="playSorting()" id="playBtn" disabled>Play</button>
+        <button onclick="nextStep()" id="nextBtn" disabled>Next Step</button>
+        <button onclick="pauseSorting()" id="pauseBtn" disabled>Pause</button>
+        <button onclick="resetSorting()" id="resetBtn" disabled>Reset</button>
+
+        <div class="status" id="status">
+            Loading competition scores...
+        </div>
+
+        <p><strong>Current Step:</strong> <span id="stepCount">0</span></p>
+        <p><strong>Total Comparisons:</strong> <span id="comparisonCount">0</span></p>
+
+        <div class="progress-container">
+            <div id="progressBar"></div>
+        </div>
+
+        <small id="progressText">0% completed</small>
+    </div>
+
+    <div class="module-card">
+        <h2>Participant Score Visualization</h2>
+
+        <div class="legend">
+            <span>🟡 Selected Participant</span>
+            <span>🔵 Comparing Participant</span>
+            <span>🔴 Shifted Participant</span>
+            <span>🟢 Sorted Participant</span>
+        </div>
+
+        <div class="cards" id="studentCards">
+            <p>Participant scores will appear here.</p>
+        </div>
+    </div>
+
+    <div class="module-card">
+        <h2>Step-by-Step Sorting Process</h2>
+        <div id="stepLog">
+            Sorting steps will appear here.
+        </div>
+    </div>
+
+    <div class="module-card">
+        <h2>Final Sorted Ranking</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Final Score</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resultTable">
+                    <tr>
+                        <td colspan="4">Complete sorting to view ranking.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p><a href="/index.html">← Back to Dashboard</a></p>
+
+</div>
+
+<script>
+    let originalScores = [];
+    let steps = [];
+    let currentStep = 0;
+    let timer = null;
+    let descending = true;
+
+    // Load actual scores from the Flask backend
+    async function loadScores() {
+        pauseSorting();
+
+        const table = document.getElementById("studentCards");
+
+        document.getElementById("status").textContent =
+            "Loading competition scores...";
+
+        try {
+            const response = await fetch("/phase3-scores");
+
+            if (!response.ok) {
+                throw new Error("Unable to load scores.");
+            }
+
+            const data = await response.json();
+
+            originalScores = (data.scores || []).map(student => ({
+                ...student,
+                final_score: Number(student.final_score) || 0
+            }));
+
+            if (originalScores.length === 0) {
+                throw new Error("No competition scores available.");
+            }
+
+            resetSorting();
+
+            document.getElementById("status").textContent =
+                originalScores.length +
+                " participant scores loaded successfully. Click Start Sorting.";
+
+        } catch (error) {
+            table.textContent = error.message;
+
+            document.getElementById("status").textContent =
+                "Error: " + error.message;
+        }
+    }
+
+    // Generate Insertion Sort animation steps
+    function generateSteps() {
+        steps = [];
+
+        let arr = originalScores.map(student => ({...student}));
+        let count = 0;
+
+        const compare = (a, b) => descending
+            ? a < b
+            : a > b;
+
+        makeStep(
+            "Original participant scores before sorting.",
+            -1, -1, -1, arr, count
+        );
+
+        for (let i = 1; i < arr.length; i++) {
+
+            const current = arr[i];
+            let j = i - 1;
+
+            makeStep(
+                "Selecting " + current.name +
+                " with score " + current.final_score + ".",
+                i, -1, -1, arr, count
+            );
+
+            while (j >= 0) {
+
+                count++;
+
+                makeStep(
+                    "Comparing " + current.name +
+                    " (" + current.final_score + ") with " +
+                    arr[j].name + " (" + arr[j].final_score + ").",
+                    i, j, -1, arr, count
+                );
+
+                if (compare(
+                    Number(arr[j].final_score),
+                    Number(current.final_score)
+                )) {
+
+                    const shiftedStudent = arr[j];
+
+                    arr[j + 1] = shiftedStudent;
+
+                    makeStep(
+                        "Shifting " + shiftedStudent.name +
+                        " one position to the right.",
+                        i, j, j + 1, arr, count
+                    );
+
+                    j--;
+
+                } else {
+                    break;
+                }
+            }
+
+            arr[j + 1] = current;
+
+            makeStep(
+                "Inserted " + current.name +
+                " into the correct position.",
+                j + 1, -1, -1, arr, count
+            );
+        }
+
+        makeStep(
+            "Sorting completed successfully!",
+            -1, -1, -1, arr, count
+        );
+    }
+
+    function makeStep(message, active, comparing, shifted, array, count) {
+        steps.push({
+            message: message,
+            active: active,
+            comparing: comparing,
+            shifted: shifted,
+            array: array.map(student => ({...student})),
+            comparisons: count
+        });
+    }
+
+    // Display participant cards
+    function renderCards(step) {
+        const container = document.getElementById("studentCards");
+        container.innerHTML = "";
+
+        step.array.forEach((student, index) => {
+
+            const card = document.createElement("div");
+            card.className = "student-card";
+
+            if (index === step.active) {
+                card.classList.add("current");
+            }
+
+            if (index === step.comparing) {
+                card.classList.add("comparing");
+            }
+
+            if (index === step.shifted) {
+                card.classList.add("shifted");
+            }
+
+            if (currentStep === steps.length - 1) {
+                card.classList.add("sorted");
+            }
+
+            const name = document.createElement("strong");
+            name.textContent = student.name || "Unknown";
+
+            const id = document.createElement("small");
+            id.textContent = student.student_id || "N/A";
+
+            const score = document.createElement("small");
+            score.textContent = "Score: " + student.final_score;
+
+            card.append(name, id, score);
+            container.appendChild(card);
+        });
+    }
+
+    // Show the current animation step
+    function showStep() {
+        if (!steps.length) return;
+
+        const step = steps[currentStep];
+
+        renderCards(step);
+
+        document.getElementById("status").textContent =
+            step.message;
+
+        document.getElementById("stepCount").textContent =
+            currentStep + " / " + (steps.length - 1);
+
+        document.getElementById("comparisonCount").textContent =
+            step.comparisons;
+
+        const percentage = Math.round(
+            currentStep / Math.max(1, steps.length - 1) * 100
+        );
+
+        document.getElementById("progressBar").style.width =
+            percentage + "%";
+
+        document.getElementById("progressText").textContent =
+            percentage + "% completed";
+
+        document.getElementById("nextBtn").disabled =
+            currentStep >= steps.length - 1;
+
+        const log = document.getElementById("stepLog");
+        log.innerHTML = "";
+
+        steps.slice(1, currentStep + 1).forEach((item, index) => {
+            const line = document.createElement("div");
+            line.className = "log";
+            line.textContent = (index + 1) + ". " + item.message;
+            log.appendChild(line);
+        });
+
+        if (currentStep === 0) {
+            log.textContent = "No sorting operations performed yet.";
+        }
+
+        if (currentStep === steps.length - 1) {
+            showResults(step.array);
+            pauseSorting();
+        } else {
+            document.getElementById("resultTable").innerHTML =
+                '<tr><td colspan="4">Complete sorting to view ranking.</td></tr>';
+        }
+    }
+
+    // Start sorting
+    function startSorting() {
+        pauseSorting();
+
+        if (originalScores.length === 0) {
+            document.getElementById("status").textContent =
+                "Please load competition scores first.";
+            return;
+        }
+
+        descending =
+            document.getElementById("order").value === "desc";
+
+        generateSteps();
+
+        currentStep = 0;
+
+        document.getElementById("playBtn").disabled = false;
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("pauseBtn").disabled = false;
+        document.getElementById("resetBtn").disabled = false;
+
+        showStep();
+    }
+
+    // Move to the next step
+    function nextStep() {
+        if (currentStep < steps.length - 1) {
+            currentStep++;
+            showStep();
+        }
+    }
+
+    // Automatic animation
+    function playSorting() {
+        if (!steps.length) {
+            startSorting();
+        }
+
+        if (!steps.length || currentStep >= steps.length - 1) return;
+
+        pauseSorting();
+
+        timer = setInterval(() => {
+            nextStep();
+
+            if (currentStep >= steps.length - 1) {
+                pauseSorting();
+            }
+        }, 1000);
+    }
+
+    // Pause animation
+    function pauseSorting() {
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    // Reset to original scores
+    function resetSorting() {
+        pauseSorting();
+
+        steps = [];
+        currentStep = 0;
+
+        renderCards({
+            array: originalScores,
+            active: -1,
+            comparing: -1,
+            shifted: -1
+        });
+
+        document.getElementById("stepCount").textContent = "0";
+        document.getElementById("comparisonCount").textContent = "0";
+
+        document.getElementById("progressBar").style.width = "0%";
+        document.getElementById("progressText").textContent = "0% completed";
+
+        document.getElementById("stepLog").textContent =
+            "Sorting steps will appear here.";
+
+        document.getElementById("resultTable").innerHTML =
+            '<tr><td colspan="4">Complete sorting to view ranking.</td></tr>';
+
+        document.getElementById("status").textContent =
+            originalScores.length
+                ? "Original scores restored. Click Start Sorting."
+                : "Load scores first.";
+
+        document.getElementById("playBtn").disabled = true;
+        document.getElementById("nextBtn").disabled = true;
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("resetBtn").disabled =
+            originalScores.length === 0;
+    }
+
+    // Display final ranking
+    function showResults(sorted) {
+        const table = document.getElementById("resultTable");
+        table.innerHTML = "";
+
+        sorted.forEach((student, index) => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                index + 1,
+                student.student_id || "N/A",
+                student.name || "Unknown",
+                student.final_score
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    // Load scores when page opens
+    loadScores();
+
+</script>
+
+</body>
+</html>

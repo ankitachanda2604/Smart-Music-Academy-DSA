@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Search - Smart Music Academy</title>
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+.phase3-container{max-width:1050px;margin:35px auto;padding:20px}
+.phase3-card{background:white;color:#222;padding:24px;margin:20px 0;border-radius:14px;box-shadow:0 4px 15px #0001}
+.phase3-card input,.phase3-card select,.phase3-card button{padding:11px;margin:8px 4px;border-radius:7px;border:1px solid #ccc}
+.phase3-card input{width:55%;max-width:350px}
+.phase3-card button{background:#007bff;color:white;border:0;cursor:pointer}
+.phase3-card button:disabled{opacity:.45;cursor:not-allowed}
+.phase3-card button:hover:not(:disabled){background:#0056b3}
+.result{margin-top:16px;padding:15px;background:#f1f6ff;border-radius:8px}
+.search-nodes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0}
+.search-node{min-width:125px;flex:1 1 125px;max-width:180px;text-align:center;border:2px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:15px 8px;overflow-wrap:anywhere}
+.node-number{font-size:12px;color:#64748b}
+.node-name{font-weight:bold;margin:7px 0}
+.node-value{font-size:13px;color:#475569}
+.search-node.checked{border-color:#f59e0b;background:#fffbeb;transform:scale(1.04)}
+.search-node.found{border-color:#16a34a;background:#dcfce7}
+.search-node.skipped{opacity:.45}
+.trace-step{background:#f8fafc;border-left:4px solid #94a3b8;padding:12px;margin:9px 0;border-radius:6px}
+.trace-step.current-step{border-left-color:#f59e0b;background:#fffbeb}
+.trace-step.found-step{border-left-color:#16a34a;background:#f0fdf4}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.progress-track{height:12px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;width:0;background:#16a34a;transition:width .3s}
+.algorithm-note{background:#eff6ff;padding:13px;border-radius:8px;line-height:1.6}
+.student-row{padding:12px;border-bottom:1px solid #ddd}
+@media(max-width:600px){.phase3-container{padding:10px}.phase3-card{padding:15px}.phase3-card input{width:90%}}
+</style>
+</head>
+
+<body>
+<main class="phase3-container">
+
+<h1>Phase 3: Student Searching</h1>
+<p>Smart Music Academy — Linear Search and Binary Search</p>
+
+<section class="phase3-card">
+<h2>Student Search</h2>
+
+<label>Search Algorithm:</label>
+<select id="algorithm">
+<option value="linear">Linear Search</option>
+<option value="binary">Binary Search</option>
+</select>
+
+<br>
+
+<label>Search By:</label>
+<select id="field">
+<option value="student_id">Student ID</option>
+<option value="name">Student Name</option>
+</select>
+
+<br>
+
+<input id="searchValue" placeholder="Enter Student ID or Name">
+
+<button id="startBtn" onclick="startSearch()">Start Search</button>
+
+<div id="searchResult" class="result">
+Enter a student ID and press Start Search.
+</div>
+
+<div id="visualization" hidden>
+
+<h2>Live Search Visualization</h2>
+<p id="description" class="algorithm-note"></p>
+
+<p id="currentStatus">Ready to begin.</p>
+
+<div class="progress-track">
+<div id="progressFill" class="progress-fill"></div>
+</div>
+
+<p id="comparisonCount">Comparisons: 0</p>
+
+<div class="controls">
+<button id="playBtn" onclick="playSearch()" disabled>▶ Play</button>
+<button id="nextBtn" onclick="nextStep()" disabled>Next Step →</button>
+<button id="pauseBtn" onclick="pauseSearch()" disabled>⏸ Pause</button>
+<button onclick="resetSearch()">↻ Reset</button>
+</div>
+
+<h3>Student Records</h3>
+<div id="searchNodes" class="search-nodes"></div>
+
+<h3>Execution Steps</h3>
+<div id="stepList"></div>
+
+</div>
+</section>
+
+<section class="phase3-card">
+<h2>Registered Students</h2>
+<button onclick="loadStudents()">View All Students</button>
+<div id="studentList"></div>
+</section>
+
+<p><a href="/">← Back to Home</a></p>
+</main>
+
+<script>
+let searchSteps = [];
+let currentStep = 0;
+let timer = null;
+let searchData = null;
+
+async function startSearch() {
+    pauseSearch();
+
+    const value = document.getElementById("searchValue").value.trim();
+    const algorithm = document.getElementById("algorithm").value;
+    const field = document.getElementById("field").value;
+    const result = document.getElementById("searchResult");
+    const visualization = document.getElementById("visualization");
+
+    if (!value) {
+        result.textContent = "Please enter a Student ID or Name.";
+        visualization.hidden = true;
+        return;
+    }
+
+    result.textContent = "Preparing search...";
+    visualization.hidden = true;
+
+    try {
+        const params = new URLSearchParams({value, algorithm, field});
+
+        const response = await fetch("/phase3-search?" + params);
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            result.textContent = data.error || "Search failed.";
+            return;
+        }
+
+        searchData = data;
+        searchSteps = data.steps || [];
+        currentStep = 0;
+
+        const listResponse = await fetch("/phase3-students");
+        const listData = await listResponse.json();
+
+        if (!listResponse.ok || !listData.success) {
+            result.textContent = "Unable to load student records.";
+            return;
+        }
+
+        let students = listData.students || [];
+
+        if (algorithm === "binary") {
+            students = [...students].sort((a,b) =>
+                String(a[field] || "").trim().toLowerCase()
+                .localeCompare(String(b[field] || "").trim().toLowerCase())
+            );
+        }
+
+        renderInitialNodes(students, algorithm);
+
+        result.textContent = "Search prepared. Press Play or Next Step to begin.";
+
+        document.getElementById("description").textContent =
+            algorithm === "linear"
+            ? "Linear Search checks each student one by one until the target is found."
+            : "Binary Search checks the middle student and reduces the search range by half.";
+
+        document.getElementById("playBtn").disabled = searchSteps.length === 0;
+        document.getElementById("nextBtn").disabled = searchSteps.length === 0;
+        document.getElementById("pauseBtn").disabled = true;
+
+        document.getElementById("stepList").replaceChildren();
+        document.getElementById("comparisonCount").textContent = "Comparisons: 0";
+        document.getElementById("currentStatus").textContent = "Ready to begin.";
+        document.getElementById("progressFill").style.width = "0%";
+
+        visualization.hidden = false;
+
+        if (searchSteps.length === 0) {
+            finishSearch();
+        }
+
+    } catch (error) {
+        result.textContent = "Unable to connect. Please check app.py.";
+    }
+}
+
+function renderInitialNodes(students, algorithm) {
+    const container = document.getElementById("searchNodes");
+    container.replaceChildren();
+
+    students.forEach((student,index) => {
+        const node = document.createElement("div");
+        node.className = "search-node";
+        node.id = "node-" + student.student_id;
+
+        const number = document.createElement("div");
+        number.className = "node-number";
+        number.textContent = "Position " + (index + 1);
+
+        const name = document.createElement("div");
+        name.className = "node-name";
+        name.textContent = student.name;
+
+        const value = document.createElement("div");
+        value.className = "node-value";
+        value.textContent = student.student_id + " | " + student.instrument;
+
+        node.append(number,name,value);
+        container.appendChild(node);
+    });
+}
+
+function nextStep() {
+    if (currentStep >= searchSteps.length) return;
+
+    const step = searchSteps[currentStep];
+
+    document.querySelectorAll(".search-node").forEach(node => {
+        node.classList.remove("checked","found");
+    });
+
+    const node = document.getElementById("node-" + step.student_id);
+
+    if (node) {
+        node.classList.add(step.found ? "found" : "checked");
+    }
+
+    document.getElementById("currentStatus").textContent =
+        step.found
+        ? "✓ Match found: " + step.name
+        : "Checking: " + step.name + " (" + step.student_id + ")";
+
+    currentStep++;
+
+    document.getElementById("comparisonCount").textContent =
+        "Comparisons: " + currentStep;
+
+    document.getElementById("progressFill").style.width =
+        (currentStep / searchSteps.length * 100) + "%";
+
+    const item = document.createElement("div");
+    item.className = "trace-step " +
+        (step.found ? "found-step" : "current-step");
+
+    item.textContent =
+        "Step " + currentStep + ": " + step.action +
+        " | Student: " + step.name +
+        " (" + step.student_id + ")";
+
+    document.getElementById("stepList").appendChild(item);
+
+    if (step.found || currentStep >= searchSteps.length) {
+        pauseSearch();
+        finishSearch();
+    }
+}
+
+function playSearch() {
+    if (currentStep >= searchSteps.length || timer) return;
+
+    document.getElementById("playBtn").disabled = true;
+    document.getElementById("pauseBtn").disabled = false;
+    document.getElementById("nextBtn").disabled = true;
+
+    timer = setInterval(() => {
+        nextStep();
+        if (currentStep >= searchSteps.length) pauseSearch();
+    }, 1000);
+}
+
+function pauseSearch() {
+    if (timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+
+    document.getElementById("playBtn").disabled =
+        currentStep >= searchSteps.length;
+
+    document.getElementById("nextBtn").disabled =
+        currentStep >= searchSteps.length;
+
+    document.getElementById("pauseBtn").disabled = true;
+}
+
+function finishSearch() {
+    pauseSearch();
+
+    const student = searchData?.student;
+    const result = document.getElementById("searchResult");
+
+    if (student) {
+        result.textContent =
+            "✓ Student Found! " + student.student_id +
+            " — " + student.name +
+            " | Instrument: " + student.instrument +
+            " | Comparisons: " + currentStep;
+    } else {
+        result.textContent =
+            "Student Not Found. Total comparisons: " + currentStep;
+    }
+
+    document.getElementById("currentStatus").textContent =
+        student ? "Search completed successfully!" : "Search completed. No match found.";
+}
+
+function resetSearch() {
+    pauseSearch();
+    currentStep = 0;
+
+    document.querySelectorAll(".search-node").forEach(node => {
+        node.classList.remove("checked","found");
+    });
+
+    document.getElementById("stepList").replaceChildren();
+    document.getElementById("comparisonCount").textContent = "Comparisons: 0";
+    document.getElementById("currentStatus").textContent = "Ready to begin.";
+    document.getElementById("progressFill").style.width = "0%";
+
+    document.getElementById("playBtn").disabled = searchSteps.length === 0;
+    document.getElementById("nextBtn").disabled = searchSteps.length === 0;
+
+    if (searchData) {
+        const student = searchData.student;
+        document.getElementById("searchResult").textContent =
+            "Search reset. Press Play or Next Step to run again.";
+    }
+}
+
+async function loadStudents() {
+    const list = document.getElementById("studentList");
+    list.textContent = "Loading...";
+
+    try {
+        const response = await fetch("/phase3-students");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            list.textContent = "Unable to load students.";
+            return;
+        }
+
+        list.replaceChildren();
+
+        data.students.forEach(student => {
+            const row = document.createElement("div");
+            row.className = "student-row";
+            row.textContent =
+                student.student_id + " — " +
+                student.name + " (" + student.instrument + ")";
+            list.appendChild(row);
+        });
+
+        if (!data.students.length) list.textContent = "No students registered.";
+
+    } catch(error) {
+        list.textContent = "Unable to connect to server.";
+    }
+}
+
+document.getElementById("searchValue").addEventListener("keydown",event => {
+    if (event.key === "Enter") startSearch();
+});
+</script>
+</body>
+</html>

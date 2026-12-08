@@ -1,0 +1,911 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Directory - Smart Music Academy</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        /* LINKED LIST VISUALIZATION */
+
+        .linked-list-section {
+            margin-top: 25px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(70, 40, 120, 0.08);
+        }
+
+        .linked-list-section h2 {
+            color: #563494;
+            margin-bottom: 12px;
+        }
+
+        .linked-list-description {
+            color: #756B86;
+            line-height: 1.7;
+        }
+
+        .linked-list-summary {
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #563494;
+        }
+
+    
+        .linked-list-container {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 12px;
+            padding: 25px 5px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .linked-node-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 0 0 175px;
+        }
+
+        .linked-head {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #563494;
+        }
+
+        .linked-node {
+            width: 175px;
+            min-height: 150px;
+            padding: 16px;
+            box-sizing: border-box;
+            border: 2px solid #8b6bd1;
+            border-radius: 12px;
+            background: #f4efff;
+            color: #39236c;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(80, 50, 130, 0.10);
+        }
+
+        .linked-node-title {
+            font-weight: bold;
+            color: #7148b8;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #d9c9fa;
+        }
+
+        .linked-node-id {
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .linked-node-name {
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .linked-node-instrument {
+            font-size: 13px;
+            color: #756B86;
+        }
+
+        .linked-pointer {
+            min-width: 30px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #7148b8;
+            flex-shrink: 0;
+        }
+
+        .linked-null {
+            padding: 10px;
+            font-weight: bold;
+            color: #d04444;
+            white-space: nowrap;
+        }
+
+        .linked-list-legend {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f5ff;
+            border-radius: 10px;
+            color: #594477;
+            line-height: 1.8;
+        }
+
+        .linked-list-empty {
+            padding: 20px;
+            color: #756B86;
+            background: #f8f5ff;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .linked-list-container {
+                align-items: flex-start;
+            }
+
+            .linked-node {
+                width: 155px;
+            }
+
+            .linked-pointer {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <h2>🎵 Smart Music Academy</h2>
+
+        <div class="menu-title">
+            ACADEMY
+        </div>
+
+        <a href="/index.html" class="menu-item">
+            🏠 Dashboard
+        </a>
+
+        <a href="/students.html" class="menu-item active">
+            🎓 Student Directory
+        </a>
+
+        <div class="menu-title">
+            PHASE 1
+        </div>
+
+        <a href="/playlist.html" class="menu-item">
+            🎵 Playlist & History
+        </a>
+
+        <a href="/submissions.html" class="menu-item">
+            📥 Assignment Drop Box
+        </a>
+
+        <a href="/score-calculator.html" class="menu-item">
+            🎼 Score Calculator
+        </a>
+
+        <a href="/song-pattern.html" class="menu-item">
+            🎶 Song Pattern Finder
+        </a>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="main-content">
+
+        <div class="top-section">
+
+            <div>
+
+                <h1>🎓 Student Directory</h1>
+
+                <p>
+                    Manage registered students using
+                    Python List and Linked List.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADD NEW STUDENT -->
+
+        <div class="module-card">
+
+            <h3>➕ Add New Student</h3>
+
+            <p>
+                Enter student details below.
+                The system will validate the data before saving.
+            </p>
+
+            <form id="studentForm">
+
+                <div style="margin-top: 20px;">
+
+                    <label for="studentId">
+                        Student ID
+                    </label>
+
+                    <input
+                        type="text"
+                        id="studentId"
+                        placeholder="Example: S005"
+                        required
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            margin-top: 6px;
+                            margin-bottom: 15px;
+                            border: 1px solid #ddd;
+                            border-radius: 8px;
+                            box-sizing: border-box;
+                        "
+                    >
+
+                </div>
+
+
+                <div>
+
+                    <label for="studentName">
+                        Student Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="studentName"
+                        placeholder="Enter student name"
+                        required
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            margin-top: 6px;
+                            margin-bottom: 15px;
+                            border: 1px solid #ddd;
+                            border-radius: 8px;
+                            box-sizing: border-box;
+                        "
+                    >
+
+                </div>
+
+
+                <div>
+
+                    <label for="instrument">
+                        Instrument
+                    </label>
+
+                    <select
+                        id="instrument"
+                        required
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            margin-top: 6px;
+                            margin-bottom: 15px;
+                            border: 1px solid #ddd;
+                            border-radius: 8px;
+                            box-sizing: border-box;
+                        "
+                    >
+
+                        <option value="">
+                            Select Instrument
+                        </option>
+
+                        <option value="Vocal">Vocal</option>
+                        <option value="Guitar">Guitar</option>
+                        <option value="Piano">Piano</option>
+                        <option value="Keyboard">Keyboard</option>
+                        <option value="Violin">Violin</option>
+                        <option value="Drums">Drums</option>
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label for="registrationDate">
+                        Registration Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="registrationDate"
+                        required
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            margin-top: 6px;
+                            margin-bottom: 20px;
+                            border: 1px solid #ddd;
+                            border-radius: 8px;
+                            box-sizing: border-box;
+                        "
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    style="
+                        padding: 12px 20px;
+                        background: #6c4ab6;
+                        color: white;
+                        border: none;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-size: 14px;
+                    "
+                >
+                    ➕ Add Student
+                </button>
+
+            </form>
+
+
+            <div
+                id="message"
+                role="status"
+                aria-live="polite"
+                style="margin-top: 15px; font-weight: bold;"
+            ></div>
+
+        </div>
+
+
+        <!-- REGISTERED STUDENTS -->
+
+        <div
+            class="module-card"
+            style="margin-top: 25px;"
+        >
+
+            <h3>📋 Registered Students</h3>
+
+            <p>
+                The Python List stores the complete
+                student records.
+            </p>
+
+            <div style="overflow-x: auto; margin-top: 20px;">
+
+                <table style="width: 100%; border-collapse: collapse;">
+
+                    <thead>
+
+                        <tr>
+
+                            <th style="
+                                padding: 12px;
+                                text-align: left;
+                                background: #f0eaff;
+                            ">
+                                Student ID
+                            </th>
+
+                            <th style="
+                                padding: 12px;
+                                text-align: left;
+                                background: #f0eaff;
+                            ">
+                                Name
+                            </th>
+
+                            <th style="
+                                padding: 12px;
+                                text-align: left;
+                                background: #f0eaff;
+                            ">
+                                Instrument
+                            </th>
+
+                            <th style="
+                                padding: 12px;
+                                text-align: left;
+                                background: #f0eaff;
+                            ">
+                                Registration Date
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="studentTableBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- LINKED LIST VISUALIZATION -->
+
+        <div class="linked-list-section">
+
+            <h2>🔗 Linked List Visualization</h2>
+
+            <p class="linked-list-description">
+                Each node represents one student record.
+                The pointer connects a node to the next node.
+                The last node points to NULL.
+            </p>
+
+            <div
+                id="linkedListCount"
+                class="linked-list-summary"
+            >
+                Total Nodes: 0
+            </div>
+
+            <div
+                id="linkedListVisualization"
+                class="linked-list-container"
+            >
+
+                <p>Loading linked list...</p>
+
+            </div>
+
+            <div class="linked-list-legend">
+
+                <strong>HEAD</strong> — Points to the first node.<br>
+
+                <strong>DATA</strong> — Contains the student ID,
+                name, and instrument.<br>
+
+                <strong>NEXT</strong> — Points to the next node.<br>
+
+                <strong>NULL</strong> — Indicates the end of the list.
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // ==========================================
+        // LOAD STUDENTS
+        // ==========================================
+
+        async function loadStudents() {
+
+            const tableBody =
+                document.getElementById("studentTableBody");
+
+            const linkedListContainer =
+                document.getElementById("linkedListVisualization");
+
+            try {
+
+                const response = await fetch("/students");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load student data.");
+                }
+
+                const students = await response.json();
+
+                if (!Array.isArray(students)) {
+                    throw new Error("Student data is not in the expected format.");
+                }
+
+                tableBody.innerHTML = "";
+
+                // Update both the table and linked-list visualization.
+                renderLinkedList(students);
+
+                if (students.length === 0) {
+
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td
+                                colspan="4"
+                                style="
+                                    padding: 15px;
+                                    text-align: center;
+                                    color: #756B86;
+                                "
+                            >
+                                No students registered yet.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                students.forEach(function(student) {
+
+                    const row = document.createElement("tr");
+
+                    // Use textContent to display student data safely.
+                    const values = [
+                        student.student_id,
+                        student.name,
+                        student.instrument,
+                        student.registration_date
+                    ];
+
+                    values.forEach(function(value) {
+
+                        const cell = document.createElement("td");
+
+                        cell.style.cssText = `
+                            padding: 12px;
+                            border-bottom: 1px solid #eee;
+                        `;
+
+                        cell.textContent =
+                            value == null || value === ""
+                                ? "—"
+                                : String(value);
+
+                        row.appendChild(cell);
+
+                    });
+
+                    tableBody.appendChild(row);
+
+                });
+
+            }
+
+            catch (error) {
+
+                console.error("Error loading students:", error);
+
+                tableBody.innerHTML = `
+                    <tr>
+                        <td
+                            colspan="4"
+                            style="
+                                padding: 15px;
+                                text-align: center;
+                                color: red;
+                            "
+                        >
+                            ❌ Could not load student data.
+                        </td>
+                    </tr>
+                `;
+
+                linkedListContainer.innerHTML = `
+                    <div class="linked-list-empty">
+                        ❌ Could not load the linked list.
+                        Please check the server connection.
+                    </div>
+                `;
+
+                document.getElementById("linkedListCount").textContent =
+                    "Total Nodes: unavailable";
+
+            }
+
+        }
+
+
+        // ==========================================
+        // LINKED LIST NODE STRUCTURE
+        // ==========================================
+
+        function createLinkedList(students) {
+
+            let head = null;
+            let tail = null;
+
+            students.forEach(function(student) {
+
+                const node = {
+                    data: student,
+                    next: null
+                };
+
+                if (head === null) {
+
+                    head = node;
+                    tail = node;
+
+                } else {
+
+                    tail.next = node;
+                    tail = node;
+
+                }
+
+            });
+
+            return head;
+
+        }
+
+
+        // ==========================================
+        // DISPLAY LINKED LIST
+        // ==========================================
+
+        function renderLinkedList(students) {
+
+            const container =
+                document.getElementById("linkedListVisualization");
+
+            const count =
+                document.getElementById("linkedListCount");
+
+            container.innerHTML = "";
+
+            count.textContent =
+                "Total Nodes: " + students.length;
+
+            if (students.length === 0) {
+
+                const emptyMessage =
+                    document.createElement("div");
+
+                emptyMessage.className = "linked-list-empty";
+
+                emptyMessage.textContent =
+                    "The linked list is empty. Add a student to create the first node.";
+
+                container.appendChild(emptyMessage);
+
+                return;
+
+            }
+
+            // Build the linked-node structure from current student records.
+            const head = createLinkedList(students);
+
+            // Traverse the linked list from HEAD until NULL.
+            let current = head;
+            let index = 0;
+
+            while (current !== null) {
+
+                const student = current.data;
+
+                const wrapper =
+                    document.createElement("div");
+
+                wrapper.className = "linked-node-wrapper";
+
+                if (index === 0) {
+
+                    const headLabel =
+                        document.createElement("div");
+
+                    headLabel.className = "linked-head";
+                    headLabel.textContent = "HEAD ↓";
+
+                    wrapper.appendChild(headLabel);
+
+                }
+
+                const nodeCard =
+                    document.createElement("div");
+
+                nodeCard.className = "linked-node";
+
+                const nodeTitle =
+                    document.createElement("div");
+
+                nodeTitle.className = "linked-node-title";
+                nodeTitle.textContent = "NODE " + (index + 1);
+
+                const studentId =
+                    document.createElement("div");
+
+                studentId.className = "linked-node-id";
+
+                studentId.textContent =
+                    student.student_id || "No ID";
+
+                const studentName =
+                    document.createElement("div");
+
+                studentName.className = "linked-node-name";
+
+                studentName.textContent =
+                    student.name || "Unknown Student";
+
+                const instrument =
+                    document.createElement("div");
+
+                instrument.className = "linked-node-instrument";
+
+                instrument.textContent =
+                    student.instrument || "Not specified";
+
+                nodeCard.appendChild(nodeTitle);
+                nodeCard.appendChild(studentId);
+                nodeCard.appendChild(studentName);
+                nodeCard.appendChild(instrument);
+
+                wrapper.appendChild(nodeCard);
+                container.appendChild(wrapper);
+
+                if (current.next !== null) {
+
+                    const pointer =
+                        document.createElement("div");
+
+                    pointer.className = "linked-pointer";
+                    pointer.textContent = "→";
+
+                    pointer.setAttribute(
+                        "aria-label",
+                        "Pointer to the next node"
+                    );
+
+                    container.appendChild(pointer);
+
+                } else {
+
+                    const nullLabel =
+                        document.createElement("div");
+
+                    nullLabel.className = "linked-null";
+                    nullLabel.textContent = "→ NULL";
+
+                    container.appendChild(nullLabel);
+
+                }
+
+                current = current.next;
+                index++;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // ADD STUDENT
+        // ==========================================
+
+        document
+            .getElementById("studentForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const studentId =
+                    document.getElementById("studentId").value.trim();
+
+                const studentName =
+                    document.getElementById("studentName").value.trim();
+
+                const instrument =
+                    document.getElementById("instrument").value;
+
+                const registrationDate =
+                    document.getElementById("registrationDate").value;
+
+                const message =
+                    document.getElementById("message");
+
+                if (!studentId) {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "❌ Student ID cannot be empty.";
+
+                    return;
+
+                }
+
+                if (!studentName) {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "❌ Student name cannot be empty.";
+
+                    return;
+
+                }
+
+                if (!instrument) {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "❌ Please select an instrument.";
+
+                    return;
+
+                }
+
+                if (!registrationDate) {
+
+                    message.style.color = "red";
+                    message.textContent =
+                        "❌ Please select registration date.";
+
+                    return;
+
+                }
+
+                try {
+
+                    const response = await fetch("/add-student", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            student_id: studentId,
+                            name: studentName,
+                            instrument: instrument,
+                            registration_date: registrationDate
+
+                        })
+
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+
+                        message.style.color = "green";
+
+                        message.textContent =
+                            "✅ Student added successfully!";
+
+                        document.getElementById("studentForm").reset();
+
+                        // Reloads records and rebuilds the linked list.
+                        await loadStudents();
+
+                    } else {
+
+                        message.style.color = "red";
+
+                        message.textContent =
+                            "❌ " +
+                            (result.message || "Unable to add student.");
+
+                    }
+
+                } catch (error) {
+
+                    console.error("Error adding student:", error);
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "❌ Server connection error.";
+
+                }
+
+            });
+
+
+        // ==========================================
+        // LOAD DATA WHEN PAGE OPENS
+        // ==========================================
+
+        loadStudents();
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Sorting - Smart Music Academy</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f3f6fb;
+        }
+
+        .sorting-container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #ccc;
+        }
+
+        h1, h2, h3 { text-align: center; }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover { background: #0056b3; }
+
+        button:disabled {
+            background: #9eabb9;
+            cursor: not-allowed;
+        }
+
+        .section {
+            margin-top: 30px;
+            padding: 18px;
+            border: 1px solid #dce5f2;
+            border-radius: 10px;
+        }
+
+        .message {
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .group {
+            display: inline-block;
+            background: #e9f7ef;
+            border: 1px solid #28a745;
+            border-radius: 6px;
+            padding: 9px;
+            margin: 5px;
+        }
+
+        .group.active {
+            background: #fff0bd;
+            border: 2px solid #e0a800;
+        }
+
+        .group.found {
+            background: #c9f7d5;
+            border: 2px solid #28a745;
+        }
+
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 15px 0;
+        }
+
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .node {
+            background: #e8f1ff;
+            border: 2px solid #007BFF;
+            border-radius: 8px;
+            padding: 12px;
+            min-width: 100px;
+            text-align: center;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .arrow {
+            color: #007BFF;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .step {
+            margin: 10px 0;
+            padding: 12px;
+            background: #f1f7ff;
+            border-left: 4px solid #007BFF;
+            border-radius: 5px;
+        }
+
+        .step.current {
+            background: #fff4d6;
+            border-left-color: #e0a800;
+        }
+
+        .progress-area {
+            margin: 20px 0;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e3e8ef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #007BFF;
+            transition: width 0.3s;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .current-step {
+            text-align: center;
+            font-weight: bold;
+            padding: 12px;
+            background: #f1f7ff;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #007BFF;
+            color: white;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .sorting-container { padding: 12px; }
+            .node { min-width: 75px; padding: 8px; }
+            th, td { padding: 6px; font-size: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="sorting-container">
+
+    <h1>Smart Music Academy</h1>
+    <h2>Merge Sort: Student Records</h2>
+
+    <p>
+        Merge Sort uses the divide-and-conquer technique.
+        It divides the list into smaller groups and merges
+        them back in sorted order.
+    </p>
+
+    <div class="buttons">
+        <button onclick="chooseField('name')" id="nameButton">
+            Sort by Name
+        </button>
+
+        <button onclick="chooseField('student_id')" id="idButton">
+            Sort by Student ID
+        </button>
+    </div>
+
+    <p id="message" class="message">Loading student records...</p>
+
+    <div class="buttons">
+        <button onclick="startSorting()">Start Sorting</button>
+        <button onclick="playSorting()" id="playButton" disabled>Play</button>
+        <button onclick="nextStep()" id="nextButton" disabled>Next Step</button>
+        <button onclick="pauseSorting()" id="pauseButton" disabled>Pause</button>
+        <button onclick="resetSorting()">Reset</button>
+    </div>
+
+    <div class="progress-area">
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="progress-info">
+            <span id="stepCounter">Step 0 / 0</span>
+            <span id="comparisonCounter">Comparisons: 0</span>
+        </div>
+    </div>
+
+    <div class="current-step" id="currentStep">
+        Select a sorting field and click Start Sorting.
+    </div>
+
+    <div class="section">
+        <h3>1. Original Student List</h3>
+        <p>Student records before sorting.</p>
+        <div id="originalList"></div>
+    </div>
+
+    <div class="section">
+        <h3>2. Splitting Structure</h3>
+        <p>The list is divided into smaller groups.</p>
+        <div id="splitTree" class="tree"></div>
+    </div>
+
+    <div class="section">
+        <h3>3. Live Merging and Comparison Steps</h3>
+        <p>Watch each comparison and merging operation.</p>
+        <div id="currentGroup"></div>
+        <div id="mergeSteps"></div>
+    </div>
+
+    <div class="section">
+        <h3>4. Final Sorted Student Records</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Instrument</th>
+                    <th>Registration Date</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+
+    <a class="back" href="/">Back to Dashboard</a>
+
+</div>
+
+<script>
+    let students = [];
+    let currentField = 'name';
+
+    let sortingSteps = [];
+    let sortedStudents = [];
+    let currentStepIndex = 0;
+    let timer = null;
+    let comparisonCount = 0;
+    let sortingStarted = false;
+
+    function getValue(student, field) {
+        return String(student[field] || '').trim().toLowerCase();
+    }
+
+    function displayStudent(student) {
+        return currentField === 'name'
+            ? (student.name || 'Unnamed')
+            : (student.student_id || 'No ID');
+    }
+
+    function chooseField(field) {
+        currentField = field;
+        resetSorting();
+
+        document.getElementById('message').textContent =
+            'Selected sorting field: ' +
+            (field === 'name' ? 'Name' : 'Student ID');
+
+        document.getElementById('nameButton').style.background =
+            field === 'name' ? '#0056b3' : '#007BFF';
+
+        document.getElementById('idButton').style.background =
+            field === 'student_id' ? '#0056b3' : '#007BFF';
+    }
+
+    function renderList(records) {
+        const container = document.createElement('div');
+
+        records.forEach(student => {
+            const node = document.createElement('span');
+            node.className = 'group';
+            node.textContent = displayStudent(student);
+            container.appendChild(node);
+        });
+
+        return container;
+    }
+
+    function buildSplitTree(records, container) {
+        if (!records.length) return;
+
+        const level = document.createElement('div');
+        level.className = 'tree-level';
+
+        const node = document.createElement('div');
+        node.className = 'node';
+        node.textContent = records.map(displayStudent).join(' | ');
+
+        level.appendChild(node);
+        container.appendChild(level);
+
+        if (records.length <= 1) return;
+
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        arrow.textContent = '↓ Split into two halves ↓';
+        container.appendChild(arrow);
+
+        const middle = Math.floor(records.length / 2);
+
+        const children = document.createElement('div');
+        children.className = 'tree-level';
+
+        const left = document.createElement('div');
+        left.style.flex = '1';
+        left.style.minWidth = '120px';
+
+        const right = document.createElement('div');
+        right.style.flex = '1';
+        right.style.minWidth = '120px';
+
+        children.appendChild(left);
+        children.appendChild(right);
+        container.appendChild(children);
+
+        buildSplitTree(records.slice(0, middle), left);
+        buildSplitTree(records.slice(middle), right);
+    }
+
+    // Generate actual Merge Sort operations.
+    function mergeSortWithSteps(records) {
+        if (records.length <= 1) {
+            if (records.length === 1) {
+                sortingSteps.push({
+                    type: 'single',
+                    description: 'Single-record group: ' +
+                        displayStudent(records[0])
+                });
+            }
+
+            return records;
+        }
+
+        const middle = Math.floor(records.length / 2);
+
+        const leftOriginal = records.slice(0, middle);
+        const rightOriginal = records.slice(middle);
+
+        sortingSteps.push({
+            type: 'split',
+            description: 'Split into [' +
+                leftOriginal.map(displayStudent).join(', ') +
+                '] and [' +
+                rightOriginal.map(displayStudent).join(', ') + ']'
+        });
+
+        const left = mergeSortWithSteps(leftOriginal);
+        const right = mergeSortWithSteps(rightOriginal);
+
+        let i = 0;
+        let j = 0;
+        const result = [];
+
+        while (i < left.length && j < right.length) {
+            const a = getValue(left[i], currentField);
+            const b = getValue(right[j], currentField);
+
+            const takeLeft = a <= b;
+
+            sortingSteps.push({
+                type: 'compare',
+                first: left[i],
+                second: right[j],
+                description: 'Compare ' +
+                    displayStudent(left[i]) + ' with ' +
+                    displayStudent(right[j]) + '. ' +
+                    (takeLeft
+                        ? 'Take the left record.'
+                        : 'Take the right record.')
+            });
+
+            if (takeLeft) {
+                result.push(left[i++]);
+            } else {
+                result.push(right[j++]);
+            }
+        }
+
+        while (i < left.length) result.push(left[i++]);
+        while (j < right.length) result.push(right[j++]);
+
+        sortingSteps.push({
+            type: 'merge',
+            records: result.slice(),
+            description: 'Merged sorted group: [' +
+                result.map(displayStudent).join(', ') + ']'
+        });
+
+        return result;
+    }
+
+    function updateButtons() {
+        document.getElementById('playButton').disabled =
+            !sortingStarted || currentStepIndex >= sortingSteps.length ||
+            timer !== null;
+
+        document.getElementById('nextButton').disabled =
+            !sortingStarted || currentStepIndex >= sortingSteps.length ||
+            timer !== null;
+
+        document.getElementById('pauseButton').disabled =
+            timer === null;
+    }
+
+    function updateProgress() {
+        const total = sortingSteps.length;
+
+        const percentage = total === 0
+            ? 0
+            : (currentStepIndex / total) * 100;
+
+        document.getElementById('progressFill').style.width =
+            percentage + '%';
+
+        document.getElementById('stepCounter').textContent =
+            'Step ' + currentStepIndex + ' / ' + total;
+
+        document.getElementById('comparisonCounter').textContent =
+            'Comparisons: ' + comparisonCount;
+    }
+
+    function showFinalTable(records) {
+        const table = document.getElementById('studentTable');
+        table.innerHTML = '';
+
+        records.forEach(student => {
+            const row = document.createElement('tr');
+
+            [
+                student.student_id,
+                student.name,
+                student.instrument,
+                student.registration_date
+            ].forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value || '';
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    function showCurrentStep() {
+        const step = sortingSteps[currentStepIndex];
+        if (!step) return;
+
+        const log = document.getElementById('mergeSteps');
+
+        const item = document.createElement('div');
+        item.className = 'step current';
+        item.textContent = 'Step ' + (currentStepIndex + 1) +
+            ': ' + step.description;
+
+        log.appendChild(item);
+
+        document.getElementById('currentStep').textContent =
+            step.description;
+
+        const group = document.getElementById('currentGroup');
+        group.innerHTML = '';
+
+        if (step.type === 'compare') {
+            const first = document.createElement('span');
+            first.className = 'group active';
+            first.textContent = displayStudent(step.first);
+
+            const second = document.createElement('span');
+            second.className = 'group active';
+            second.textContent = displayStudent(step.second);
+
+            group.appendChild(first);
+            group.appendChild(second);
+
+            comparisonCount++;
+        }
+
+        if (step.type === 'merge') {
+            group.appendChild(renderList(step.records));
+        }
+
+        if (step.type === 'single') {
+            group.appendChild(renderList(
+                sortingSteps[currentStepIndex].records || []
+            ));
+        }
+
+        currentStepIndex++;
+
+        updateProgress();
+
+        if (currentStepIndex >= sortingSteps.length) {
+            finishSorting();
+        }
+    }
+
+    function nextStep() {
+        if (!sortingStarted || currentStepIndex >= sortingSteps.length) {
+            return;
+        }
+
+        showCurrentStep();
+    }
+
+    function playSorting() {
+        if (!sortingStarted || currentStepIndex >= sortingSteps.length ||
+            timer !== null) {
+            return;
+        }
+
+        timer = setInterval(() => {
+            nextStep();
+        }, 1000);
+
+        updateButtons();
+    }
+
+    function pauseSorting() {
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        updateButtons();
+    }
+
+    function finishSorting() {
+        pauseSorting();
+
+        showFinalTable(sortedStudents);
+
+        document.getElementById('currentStep').textContent =
+            'Merge Sort completed successfully!';
+
+        document.getElementById('message').textContent =
+            'Student records sorted by ' +
+            (currentField === 'name' ? 'Name' : 'Student ID') + '.';
+
+        updateProgress();
+        updateButtons();
+    }
+
+    async function startSorting() {
+        pauseSorting();
+
+        if (!students.length) {
+            document.getElementById('message').textContent =
+                'No student records are available.';
+            return;
+        }
+
+        resetSorting();
+
+        sortingSteps = [];
+        comparisonCount = 0;
+        currentStepIndex = 0;
+
+        const original = students.slice();
+
+        document.getElementById('originalList').innerHTML = '';
+        document.getElementById('originalList').appendChild(
+            renderList(original)
+        );
+
+        const tree = document.getElementById('splitTree');
+        tree.innerHTML = '';
+        buildSplitTree(original, tree);
+
+        sortedStudents = mergeSortWithSteps(original);
+
+        sortingStarted = true;
+
+        document.getElementById('mergeSteps').innerHTML = '';
+        document.getElementById('currentGroup').innerHTML = '';
+        document.getElementById('studentTable').innerHTML = '';
+
+        document.getElementById('message').textContent =
+            'Ready! Press Play or Next Step to begin.';
+
+        document.getElementById('currentStep').textContent =
+            'Sorting steps are ready. Start the animation.';
+
+        updateProgress();
+        updateButtons();
+
+        // Also request the existing backend sorting route.
+        try {
+            const response = await fetch(
+                '/phase3-sort?field=' +
+                encodeURIComponent(currentField)
+            );
+
+            if (!response.ok) {
+                throw new Error('Server sorting request failed.');
+            }
+
+            const data = await response.json();
+
+            if (data.success && Array.isArray(data.students)) {
+                // The animation uses the same real student records.
+                console.log('Backend Merge Sort completed.');
+            }
+        } catch (error) {
+            console.warn('Backend sorting request could not be completed.',
+                error);
+        }
+    }
+
+    function resetSorting() {
+        pauseSorting();
+
+        sortingSteps = [];
+        sortedStudents = [];
+        currentStepIndex = 0;
+        comparisonCount = 0;
+        sortingStarted = false;
+
+        document.getElementById('splitTree').innerHTML = '';
+        document.getElementById('mergeSteps').innerHTML = '';
+        document.getElementById('currentGroup').innerHTML = '';
+        document.getElementById('studentTable').innerHTML = '';
+
+        document.getElementById('progressFill').style.width = '0%';
+        document.getElementById('stepCounter').textContent = 'Step 0 / 0';
+        document.getElementById('comparisonCounter').textContent =
+            'Comparisons: 0';
+
+        document.getElementById('currentStep').textContent =
+            'Select a sorting field and click Start Sorting.';
+
+        updateButtons();
+    }
+
+    async function loadStudents() {
+        const message = document.getElementById('message');
+
+        try {
+            const response = await fetch('/phase3-students');
+            const data = await response.json();
+
+            if (!response.ok || !data.success ||
+                !Array.isArray(data.students)) {
+                throw new Error('Unable to load student records.');
+            }
+
+            students = data.students;
+
+            if (!students.length) {
+                message.textContent = 'No student records found.';
+                return;
+            }
+
+            document.getElementById('originalList').innerHTML = '';
+            document.getElementById('originalList').appendChild(
+                renderList(students)
+            );
+
+            message.textContent =
+                students.length + ' student records loaded successfully.';
+
+        } catch (error) {
+            message.textContent =
+                'Unable to load students. Check that your Python server is running.';
+        }
+    }
+
+    loadStudents();
+</script>
+
+</body>
+</html>

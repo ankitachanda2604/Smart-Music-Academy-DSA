@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist & History - Smart Music Academy</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .playlist-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .page-label {
+            display: inline-block;
+            background: #eee6ff;
+            color: #6039a4;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(65, 40, 110, 0.07);
+            border: 1px solid #eee7fa;
+        }
+
+        .stat-box .stat-title {
+            color: #766b88;
+            font-size: 14px;
+        }
+
+        .stat-box .stat-number {
+            color: #57329a;
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(65, 40, 110, 0.06);
+        }
+
+        .panel h2 {
+            color: #56349a;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .panel-description {
+            color: #766b88;
+            line-height: 1.6;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: minmax(200px, 2fr) minmax(160px, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-row input,
+        .filter-row select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #ddd3ef;
+            border-radius: 9px;
+            background: #fff;
+            color: #30234b;
+            font-size: 14px;
+        }
+
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .song-card {
+            border: 1px solid #eee6fa;
+            background: #fbf9ff;
+            border-radius: 12px;
+            padding: 17px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .song-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(80, 50, 140, 0.1);
+        }
+
+        .song-title {
+            color: #39246c;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .song-meta {
+            color: #766b88;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .genre-tag {
+            display: inline-block;
+            width: fit-content;
+            background: #eee6ff;
+            color: #6039a4;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.86;
+        }
+
+        .btn-primary {
+            background: #6c4ab6;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #eee6ff;
+            color: #57329a;
+        }
+
+        .btn-danger {
+            background: #fff0f0;
+            color: #bb3535;
+        }
+
+        .song-card .btn {
+            margin-top: auto;
+            align-self: flex-start;
+        }
+
+        .stack-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .stack-status {
+            padding: 12px 14px;
+            background: #f7f2ff;
+            border-radius: 9px;
+            color: #57329a;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .stack-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stack-item {
+            display: grid;
+            grid-template-columns: 90px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 14px;
+            background: #f7f2ff;
+            border: 1px solid #d9c8fa;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .stack-item.top-item {
+            border: 2px solid #7952cc;
+            background: #eee6ff;
+        }
+
+        .stack-position {
+            color: #6942b3;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .stack-song-name {
+            color: #39246c;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .stack-song-artist {
+            color: #766b88;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .top-badge {
+            color: #fff;
+            background: #6c4ab6;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            border: 1px dashed #cbb9eb;
+            border-radius: 12px;
+            padding: 28px 18px;
+            text-align: center;
+            color: #766b88;
+            background: #fcfaff;
+            line-height: 1.7;
+        }
+
+        .message {
+            min-height: 22px;
+            margin-top: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .concept-card {
+            padding: 15px;
+            background: #f8f5ff;
+            border-radius: 10px;
+            border: 1px solid #eee6fa;
+        }
+
+        .concept-card strong {
+            color: #57329a;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .concept-card p {
+            color: #766b88;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .complexity-note {
+            margin-top: 16px;
+            padding: 13px;
+            background: #f7f2ff;
+            border-radius: 9px;
+            color: #594775;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .song-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid,
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .stack-item {
+                grid-template-columns: 65px minmax(0, 1fr);
+                gap: 9px;
+            }
+
+            .top-badge {
+                grid-column: 2;
+                justify-self: start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>🎵 Smart Music Academy</h2>
+
+        <div class="menu-title">ACADEMY</div>
+
+        <a href="/" class="menu-item">🏠 Dashboard</a>
+        <a href="/students.html" class="menu-item">🎓 Student Directory</a>
+
+        <div class="menu-title">PHASE 1</div>
+
+        <a href="/playlist.html" class="menu-item active">🎵 Playlist & History</a>
+        <a href="/submissions.html" class="menu-item">📥 Assignment Drop Box</a>
+        <a href="/score-calculator.html" class="menu-item">🎼 Score Calculator</a>
+        <a href="/song-pattern.html" class="menu-item">🎶 Song Pattern Finder</a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <div class="playlist-heading">
+            <div>
+                <span class="page-label">PHASE 1 · STACK DATA STRUCTURE</span>
+                <h1>🎵 Playlist & History</h1>
+                <p>Explore the music library and see how a Stack manages recently played songs.</p>
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-title">🎶 Songs in Library</div>
+                <div class="stat-number" id="libraryCount">0</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-title">📚 Songs in Stack</div>
+                <div class="stat-number" id="stackCount">0</div>
+            </div>
+
+            <div class="stat-box">
+                <div class="stat-title">🔝 Current TOP</div>
+                <div class="stat-number" id="topSongName" style="font-size:18px;">None</div>
+            </div>
+        </div>
+
+        <!-- MUSIC LIBRARY -->
+        <section class="panel">
+            <h2>🎼 Music Library</h2>
+            <p class="panel-description">
+                Search for a song and select <strong>Add to History</strong>.
+                The selected song will be pushed onto the top of the Stack.
+                This demonstrates playlist history; it does not play audio.
+            </p>
+
+            <div class="filter-row">
+                <input
+                    type="search"
+                    id="songSearch"
+                    placeholder="🔎 Search by song title or artist..."
+                    aria-label="Search songs"
+                >
+
+                <select id="genreFilter" aria-label="Filter songs by genre">
+                    <option value="">All genres</option>
+                </select>
+            </div>
+
+            <div id="songList" class="song-grid">
+                <div class="empty-state">Loading music library...</div>
+            </div>
+
+            <div id="libraryMessage" class="message" role="status"></div>
+        </section>
+
+        <!-- STACK -->
+        <section class="panel">
+            <h2>📚 Recently Played — Stack Visualization</h2>
+            <p class="panel-description">
+                The newest history entry is always at the top.
+                Every row represents one Stack item.
+            </p>
+
+            <div class="stack-status" id="stackStatus">
+                <strong>TOP:</strong> None &nbsp;|&nbsp;
+                <strong>Stack size:</strong> 0
+            </div>
+
+            <div class="stack-toolbar">
+                <button type="button" class="btn btn-primary" id="peekButton">
+                    👁️ Peek at TOP
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="popButton">
+                    ↩️ Pop / Undo
+                </button>
+
+                <button type="button" class="btn btn-danger" id="clearButton">
+                    🗑️ Clear History
+                </button>
+            </div>
+
+            <div id="stackArea" class="stack-container">
+                <div class="empty-state">
+                    <strong>Your Stack is empty.</strong><br>
+                    Add a song from the Music Library to see the PUSH operation.
+                </div>
+            </div>
+
+            <div id="message" class="message" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- LEARN THE CONCEPT -->
+        <section class="panel">
+            <h2>🧠 How the Stack Works</h2>
+            <p class="panel-description">
+                A Stack follows the <strong>LIFO</strong> principle:
+                <strong>Last In, First Out.</strong>
+            </p>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <strong>1. PUSH — Add</strong>
+                    <p>Add a song to the top of the Stack. The new song becomes the TOP item.</p>
+                </div>
+
+                <div class="concept-card">
+                    <strong>2. POP — Remove</strong>
+                    <p>Remove the current TOP item. The song below it becomes the new TOP.</p>
+                </div>
+
+                <div class="concept-card">
+                    <strong>3. PEEK — View</strong>
+                    <p>Display the current TOP song without removing it from the Stack.</p>
+                </div>
+            </div>
+
+            <div class="complexity-note">
+                <strong>Time complexity:</strong>
+                PUSH — O(1), POP — O(1), PEEK — O(1), when operating on the top of a typical array-based Stack.
+                <br>
+                <strong>Try it:</strong> Add Kesariya, then Tum Hi Ho, then Apna Bana Le.
+                Apna Bana Le should appear at the top because it was added last.
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --------------------------------------------------
+        // STACK DATA
+        // --------------------------------------------------
+
+        // The newest song is stored at the end of this array.
+        // push() adds to the end; pop() removes from the end.
+        const songStack = [];
+        let songs = [];
+
+        const songList = document.getElementById("songList");
+        const stackArea = document.getElementById("stackArea");
+        const message = document.getElementById("message");
+        const libraryMessage = document.getElementById("libraryMessage");
+
+        // --------------------------------------------------
+        // HELPER: safely create text elements
+        // --------------------------------------------------
+
+        function makeTextElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) {
+                element.className = className;
+            }
+            element.textContent = text ?? "";
+            return element;
+        }
+
+        // --------------------------------------------------
+        // LOAD MUSIC LIBRARY FROM EXISTING PYTHON ENDPOINT
+        // --------------------------------------------------
+
+        async function loadSongs() {
+            songList.innerHTML = "";
+            songList.appendChild(
+                makeTextElement("div", "empty-state", "Loading music library...")
+            );
+
+            try {
+                const response = await fetch("/songs");
+
+                if (!response.ok) {
+                    throw new Error("The /songs endpoint returned an error.");
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error("The songs response is not a list.");
+                }
+
+                songs = data;
+                document.getElementById("libraryCount").textContent = songs.length;
+
+                populateGenreFilter();
+                renderSongs();
+
+                if (songs.length === 0) {
+                    libraryMessage.style.color = "#9a5b00";
+                    libraryMessage.textContent =
+                        "The music library is empty. Add song records to your existing songs data file.";
+                } else {
+                    libraryMessage.textContent = "";
+                }
+
+            } catch (error) {
+                console.error("Could not load songs:", error);
+
+                songList.innerHTML = "";
+                songList.appendChild(
+                    makeTextElement(
+                        "div",
+                        "empty-state",
+                        "Could not load the music library. Check that app.py is running and the /songs endpoint is working."
+                    )
+                );
+
+                document.getElementById("libraryCount").textContent = "—";
+            }
+        }
+
+        // --------------------------------------------------
+        // GENRE FILTER
+        // --------------------------------------------------
+
+        function populateGenreFilter() {
+            const filter = document.getElementById("genreFilter");
+            const previousValue = filter.value;
+
+            filter.innerHTML = "";
+
+            const allOption = document.createElement("option");
+            allOption.value = "";
+            allOption.textContent = "All genres";
+            filter.appendChild(allOption);
+
+            const genres = [
+                ...new Set(
+                    songs
+                        .map(song => String(song.genre || "").trim())
+                        .filter(Boolean)
+                )
+            ].sort((a, b) => a.localeCompare(b));
+
+            genres.forEach(genre => {
+                const option = document.createElement("option");
+                option.value = genre;
+                option.textContent = genre;
+                filter.appendChild(option);
+            });
+
+            if (genres.includes(previousValue)) {
+                filter.value = previousValue;
+            }
+        }
+
+        // --------------------------------------------------
+        // DISPLAY SONGS
+        // --------------------------------------------------
+
+        function renderSongs() {
+            const searchTerm = document
+                .getElementById("songSearch")
+                .value
+                .trim()
+                .toLowerCase();
+
+            const selectedGenre = document.getElementById("genreFilter").value;
+
+            const filteredSongs = songs.filter(song => {
+                const title = String(song.song_name || "").toLowerCase();
+                const artist = String(song.artist || "").toLowerCase();
+                const genre = String(song.genre || "");
+
+                const matchesSearch =
+                    title.includes(searchTerm) ||
+                    artist.includes(searchTerm);
+
+                const matchesGenre =
+                    !selectedGenre || genre === selectedGenre;
+
+                return matchesSearch && matchesGenre;
+            });
+
+            songList.innerHTML = "";
+
+            if (filteredSongs.length === 0) {
+                songList.appendChild(
+                    makeTextElement(
+                        "div",
+                        "empty-state",
+                        "No songs match your search. Try another title, artist, or genre."
+                    )
+                );
+                return;
+            }
+
+            filteredSongs.forEach(song => {
+                const card = makeTextElement("article", "song-card", "");
+                const title = makeTextElement(
+                    "div",
+                    "song-title",
+                    "🎵 " + (song.song_name || "Untitled song")
+                );
+
+                const artist = makeTextElement(
+                    "div",
+                    "song-meta",
+                    "Artist: " + (song.artist || "Unknown artist")
+                );
+
+                const duration = makeTextElement(
+                    "div",
+                    "song-meta",
+                    "Duration: " + (song.duration || "Not specified")
+                );
+
+                const genre = makeTextElement(
+                    "span",
+                    "genre-tag",
+                    song.genre || "Uncategorized"
+                );
+
+                const button = makeTextElement(
+                    "button",
+                    "btn btn-primary",
+                    "＋ Add to History"
+                );
+
+                button.type = "button";
+                button.addEventListener("click", () => pushSong(song));
+
+                card.append(title, artist, genre, duration, button);
+                songList.appendChild(card);
+            });
+        }
+
+        // --------------------------------------------------
+        // PUSH: ADD SONG TO TOP OF STACK
+        // --------------------------------------------------
+
+        function pushSong(song) {
+            songStack.push(song);
+
+            showMessage(
+                "success",
+                "PUSH completed: " + (song.song_name || "Song") +
+                " was added to the top of the Stack."
+            );
+
+            renderStack();
+        }
+
+        // --------------------------------------------------
+        // POP: REMOVE TOP SONG
+        // --------------------------------------------------
+
+        function popSong() {
+            if (songStack.length === 0) {
+                showMessage("error", "POP not possible: the Stack is empty.");
+                return;
+            }
+
+            const removedSong = songStack.pop();
+
+            showMessage(
+                "info",
+                "POP completed: " + (removedSong.song_name || "Song") +
+                " was removed from the top of the Stack."
+            );
+
+            renderStack();
+        }
+
+        // --------------------------------------------------
+        // PEEK: VIEW TOP WITHOUT REMOVING IT
+        // --------------------------------------------------
+
+        function peekSong() {
+            if (songStack.length === 0) {
+                showMessage("error", "PEEK not possible: the Stack is empty.");
+                return;
+            }
+
+            const topSong = songStack[songStack.length - 1];
+
+            showMessage(
+                "info",
+                "PEEK result: " + (topSong.song_name || "Song") +
+                " is at the top. It has not been removed."
+            );
+        }
+
+        // --------------------------------------------------
+        // CLEAR STACK
+        // --------------------------------------------------
+
+        function clearStack() {
+            if (songStack.length === 0) {
+                showMessage("error", "The Stack is already empty.");
+                return;
+            }
+
+            songStack.length = 0;
+
+            showMessage("info", "History cleared. The Stack is now empty.");
+            renderStack();
+        }
+
+        // --------------------------------------------------
+        // DISPLAY STACK FROM TOP TO BOTTOM
+        // --------------------------------------------------
+
+        function renderStack() {
+            stackArea.innerHTML = "";
+
+            const stackSize = songStack.length;
+            const topSong = stackSize > 0
+                ? songStack[stackSize - 1]
+                : null;
+
+            document.getElementById("stackCount").textContent = stackSize;
+
+            document.getElementById("topSongName").textContent =
+                topSong ? (topSong.song_name || "Untitled") : "None";
+
+            document.getElementById("stackStatus").textContent = "";
+
+            const topLabel = makeTextElement(
+                "strong",
+                "",
+                "TOP: " + (topSong ? (topSong.song_name || "Untitled") : "None")
+            );
+
+            const separator = makeTextElement("span", "", "  |  ");
+
+            const sizeLabel = makeTextElement(
+                "strong",
+                "",
+                "Stack size: " + stackSize
+            );
+
+            document.getElementById("stackStatus").append(
+                topLabel,
+                separator,
+                sizeLabel
+            );
+
+            if (stackSize === 0) {
+                stackArea.appendChild(
+                    makeTextElement(
+                        "div",
+                        "empty-state",
+                        "Your Stack is empty. Add a song from the Music Library to see it here."
+                    )
+                );
+                return;
+            }
+
+            // Display newest item first, which is the top of the Stack.
+            for (let i = stackSize - 1; i >= 0; i--) {
+                const song = songStack[i];
+                const isTop = i === stackSize - 1;
+
+                const item = makeTextElement(
+                    "div",
+                    isTop ? "stack-item top-item" : "stack-item",
+                    ""
+                );
+
+                const position = makeTextElement(
+                    "div",
+                    "stack-position",
+                    isTop ? "TOP ↓" : "ITEM " + (i + 1)
+                );
+
+                const details = makeTextElement("div", "", "");
+
+                details.appendChild(
+                    makeTextElement(
+                        "div",
+                        "stack-song-name",
+                        song.song_name || "Untitled song"
+                    )
+                );
+
+                details.appendChild(
+                    makeTextElement(
+                        "div",
+                        "stack-song-artist",
+                        (song.artist || "Unknown artist") +
+                        " · " + (song.genre || "Uncategorized")
+                    )
+                );
+
+                item.append(position, details);
+
+                if (isTop) {
+                    item.appendChild(
+                        makeTextElement("span", "top-badge", "CURRENT TOP")
+                    );
+                } else {
+                    item.appendChild(
+                        makeTextElement("span", "", "In Stack")
+                    );
+                }
+
+                stackArea.appendChild(item);
+            }
+        }
+
+        // --------------------------------------------------
+        // MESSAGE HELPER
+        // --------------------------------------------------
+
+        function showMessage(type, text) {
+            message.textContent = text;
+
+            if (type === "success") {
+                message.style.color = "#21834a";
+            } else if (type === "error") {
+                message.style.color = "#c53030";
+            } else {
+                message.style.color = "#57329a";
+            }
+        }
+
+        // --------------------------------------------------
+        // EVENT LISTENERS
+        // --------------------------------------------------
+
+        document.getElementById("songSearch").addEventListener(
+            "input",
+            renderSongs
+        );
+
+        document.getElementById("genreFilter").addEventListener(
+            "change",
+            renderSongs
+        );
+
+        document.getElementById("popButton").addEventListener(
+            "click",
+            popSong
+        );
+
+        document.getElementById("peekButton").addEventListener(
+            "click",
+            peekSong
+        );
+
+        document.getElementById("clearButton").addEventListener(
+            "click",
+            clearStack
+        );
+
+        // --------------------------------------------------
+        // START PAGE
+        // --------------------------------------------------
+
+        renderStack();
+        loadSongs();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heap Priority Queue | Smart Music Academy</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 25px;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin-top: 0;
+        }
+
+        .header p {
+            margin-bottom: 0;
+            color: #dbeafe;
+        }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .summary-card p {
+            margin: 0;
+            font-size: 25px;
+            font-weight: bold;
+            color: #1d4ed8;
+            overflow-wrap: anywhere;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .score {
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #1d4ed8;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            margin: 5px 5px 12px 0;
+            font-size: 14px;
+        }
+
+        .button:hover {
+            background: #1e40af;
+        }
+
+        #status {
+            color: #475569;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #b91c1c !important;
+        }
+
+        .heap-note {
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        /* Heap tree styling */
+
+        .heap-tree-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .heap-tree {
+            min-width: 520px;
+            padding: 25px 5px;
+        }
+
+        .heap-level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .heap-node {
+            box-sizing: border-box;
+            width: 160px;
+            min-height: 100px;
+            padding: 13px 8px;
+            text-align: center;
+            background: #eff6ff;
+            border: 2px solid #60a5fa;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px #00000012;
+            overflow-wrap: anywhere;
+        }
+
+        .heap-node.root {
+            background: #dbeafe;
+            border: 3px solid #1d4ed8;
+        }
+
+        .heap-rank {
+            display: block;
+            font-size: 11px;
+            color: #1e40af;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .heap-name {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .heap-id {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .heap-score {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #1d4ed8;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .heap-caption {
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        .heap-empty {
+            color: #64748b;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .tree-legend {
+            font-size: 13px;
+            color: #475569;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .heap-level {
+                gap: 10px;
+            }
+
+            .heap-node {
+                width: 145px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- Page header -->
+    <div class="header">
+        <h1>Heap / Priority Queue</h1>
+        <p>Smart Music Academy-New — Competition Score Ranking</p>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>Total Participants</h3>
+            <p id="totalParticipants">—</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Highest Score</h3>
+            <p id="highestScore">—</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Top Participant</h3>
+            <p id="topParticipant" style="font-size: 19px;">—</p>
+        </div>
+
+    </div>
+
+    <!-- Max Heap tree -->
+    <div class="panel">
+
+        <h2>Max Heap Tree Visualization</h2>
+
+        <p class="heap-caption">
+            The root contains the participant with the highest priority.
+            Each parent node has a score greater than or equal to
+            its children. The tree is generated from the loaded scores.
+        </p>
+
+        <div class="tree-legend">
+            <strong>Root:</strong> Highest-priority participant
+            &nbsp; | &nbsp;
+            <strong>Score:</strong> Final competition score
+        </div>
+
+        <div class="heap-tree-wrapper">
+            <div id="heapTree" class="heap-tree">
+                <p class="heap-empty">Loading heap tree...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Competition ranking table -->
+    <div class="panel">
+
+        <h2>Competition Priority Ranking</h2>
+
+        <p class="heap-note">
+            Participants are ranked according to their final competition
+            scores. The participant with the highest score receives
+            the highest priority.
+        </p>
+
+        <p id="status">Loading competition scores...</p>
+
+        <button class="button" onclick="loadHeapData()">
+            Refresh Scores
+        </button>
+
+        <a href="/" class="button">Back to Dashboard</a>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student ID</th>
+                        <th>Participant Name</th>
+                        <th>Vocal Score</th>
+                        <th>Rhythm Score</th>
+                        <th>Final Score</th>
+                    </tr>
+                </thead>
+
+                <tbody id="scoreTable">
+                    <tr>
+                        <td colspan="6">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Explanation -->
+    <div class="panel">
+
+        <h2>How the Max Heap Works</h2>
+
+        <p class="heap-note">
+            <strong>1.</strong> Each participant's final score is stored
+            in the heap.<br>
+
+            <strong>2.</strong> The participant with the highest score
+            receives the highest priority.<br>
+
+            <strong>3.</strong> The root node contains the highest score
+            in a max heap.<br>
+
+            <strong>4.</strong> When the root is removed, the heap is
+            adjusted to maintain the max-heap property.<br>
+
+            <strong>5.</strong> Repeating this process allows participants
+            to be ranked from highest to lowest score.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+async function loadHeapData() {
+    const status = document.getElementById("status");
+    const table = document.getElementById("scoreTable");
+    const tree = document.getElementById("heapTree");
+
+    status.textContent = "Loading competition scores...";
+    status.classList.remove("error");
+
+    try {
+        const response = await fetch("/heap-priority-data");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || data.message || "Unable to load scores."
+            );
+        }
+
+        const scores = data.scores || [];
+
+        // Update summary cards.
+        document.getElementById("totalParticipants").textContent =
+            data.total_participants ?? scores.length;
+
+        document.getElementById("highestScore").textContent =
+            scores.length
+                ? Number(scores[0].final_score || 0).toFixed(1)
+                : "—";
+
+        document.getElementById("topParticipant").textContent =
+            scores.length ? scores[0].name : "No participants";
+
+        // Render the tree from the loaded participant scores.
+        renderHeapTree(scores);
+
+        if (scores.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="6">No competition scores found.</td></tr>';
+
+            status.textContent = "No scores are available yet.";
+            return;
+        }
+
+        // Render the ranking table.
+        table.innerHTML = "";
+
+        scores.forEach((participant, index) => {
+            const row = document.createElement("tr");
+
+            const values = [
+                index + 1,
+                participant.student_id || "N/A",
+                participant.name || "Unknown",
+                Number(participant.vocal || 0).toFixed(1),
+                Number(participant.rhythm || 0).toFixed(1),
+                Number(participant.final_score || 0).toFixed(1)
+            ];
+
+            values.forEach((value, columnIndex) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+
+                if (columnIndex === 0) {
+                    cell.className = "rank";
+                }
+
+                if (columnIndex === 5) {
+                    cell.className = "score";
+                }
+
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+        status.textContent =
+            "Scores loaded successfully using " +
+            (data.algorithm || "Max Heap / Priority Queue") + ".";
+
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+        status.classList.add("error");
+
+        table.innerHTML =
+            '<tr><td colspan="6">Could not load scores. Please refresh.</td></tr>';
+
+        tree.innerHTML =
+            '<p class="heap-empty">Could not load heap tree. Check that the Python server is running.</p>';
+    }
+}
+
+
+/*
+   Build a Max Heap using the participant scores.
+
+   For an array-based heap:
+   - Parent index = floor((i - 1) / 2)
+   - Left child index = 2 * i + 1
+   - Right child index = 2 * i + 2
+*/
+function renderHeapTree(scores) {
+    const tree = document.getElementById("heapTree");
+    tree.innerHTML = "";
+
+    if (!scores || scores.length === 0) {
+        tree.innerHTML =
+            '<p class="heap-empty">No participants available for the heap tree.</p>';
+        return;
+    }
+
+    // Copy records so the original ranking array remains unchanged.
+    const heap = scores.map(participant => ({
+        ...participant,
+        final_score: Number(participant.final_score) || 0
+    }));
+
+    // Construct a max heap from the scores.
+    for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i--) {
+        heapifyDown(heap, heap.length, i);
+    }
+
+    // Draw the heap level by level.
+    let levelStart = 0;
+    let levelSize = 1;
+
+    while (levelStart < heap.length) {
+        const level = document.createElement("div");
+        level.className = "heap-level";
+
+        const levelEnd = Math.min(
+            levelStart + levelSize,
+            heap.length
+        );
+
+        for (let i = levelStart; i < levelEnd; i++) {
+            const participant = heap[i];
+
+            const node = document.createElement("div");
+            node.className =
+                "heap-node" + (i === 0 ? " root" : "");
+
+            const rank = document.createElement("span");
+            rank.className = "heap-rank";
+            rank.textContent =
+                i === 0 ? "ROOT · Highest priority" : "Heap node";
+
+            const name = document.createElement("span");
+            name.className = "heap-name";
+            name.textContent = participant.name || "Unknown";
+
+            const id = document.createElement("span");
+            id.className = "heap-id";
+            id.textContent = participant.student_id || "No ID";
+
+            const score = document.createElement("span");
+            score.className = "heap-score";
+            score.textContent =
+                "Score: " + participant.final_score.toFixed(1);
+
+            node.append(rank, name, id, score);
+            level.appendChild(node);
+        }
+
+        tree.appendChild(level);
+
+        levelStart += levelSize;
+        levelSize *= 2;
+    }
+}
+
+
+// Move a node down until the max-heap property is restored.
+function heapifyDown(heap, heapSize, index) {
+    let largest = index;
+
+    const left = 2 * index + 1;
+    const right = 2 * index + 2;
+
+    if (
+        left < heapSize &&
+        heap[left].final_score > heap[largest].final_score
+    ) {
+        largest = left;
+    }
+
+    if (
+        right < heapSize &&
+        heap[right].final_score > heap[largest].final_score
+    ) {
+        largest = right;
+    }
+
+    if (largest !== index) {
+        [heap[index], heap[largest]] =
+            [heap[largest], heap[index]];
+
+        heapifyDown(heap, heapSize, largest);
+    }
+}
+
+
+// Load the scores when the page opens.
+loadHeapData();
+</script>
+
+</body>
+</html>

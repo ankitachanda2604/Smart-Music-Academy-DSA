@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tree Traversal - Smart Music Academy</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        /* MAIN */
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        /* INFORMATION CARD */
+
+        .info-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .info-card h2 {
+            color: #4f46e5;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        /* TRAVERSAL CARDS */
+
+        .traversal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .card h3 {
+            color: #4f46e5;
+            margin-bottom: 8px;
+        }
+
+        .direction {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+
+        .result {
+            background: #f3f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 120px;
+        }
+
+        .node {
+            background: white;
+            border: 2px solid #4f46e5;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            color: white;
+            background: #4f46e5;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .refresh {
+            background: #16a34a;
+        }
+
+        .refresh:hover {
+            background: #15803d;
+        }
+
+        /* STATUS */
+
+        #status {
+            text-align: center;
+            margin: 20px;
+            font-weight: bold;
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            background: #111827;
+            color: white;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 800px) {
+
+            .traversal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>🌳 Tree Traversal</h1>
+
+        <p>
+            Smart Music Academy-New | DSA Project
+        </p>
+
+    </div>
+
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="container">
+
+
+        <!-- INFORMATION -->
+
+        <div class="info-card">
+
+            <h2>Binary Tree Traversal</h2>
+
+            <p>
+                Tree traversal is the process of visiting every node
+                of a binary tree in a specific order. In this project,
+                three traversal techniques are used:
+                Inorder, Preorder and Postorder.
+            </p>
+
+        </div>
+
+
+
+        <!-- TRAVERSALS -->
+
+        <div class="traversal-grid">
+
+
+            <!-- INORDER -->
+
+            <div class="card">
+
+                <h3>1. Inorder Traversal</h3>
+
+                <div class="direction">
+                    Left → Root → Right
+                </div>
+
+                <div
+                    class="result"
+                    id="inorder">
+                    
+                    Loading...
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PREORDER -->
+
+            <div class="card">
+
+                <h3>2. Preorder Traversal</h3>
+
+                <div class="direction">
+                    Root → Left → Right
+                </div>
+
+                <div
+                    class="result"
+                    id="preorder">
+
+                    Loading...
+
+                </div>
+
+            </div>
+
+
+
+            <!-- POSTORDER -->
+
+            <div class="card">
+
+                <h3>3. Postorder Traversal</h3>
+
+                <div class="direction">
+                    Left → Right → Root
+                </div>
+
+                <div
+                    class="result"
+                    id="postorder">
+
+                    Loading...
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- STATUS -->
+
+        <div id="status">
+            Loading tree traversal data...
+        </div>
+
+
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+            <button onclick="goToDashboard()">
+                🏠 Dashboard
+            </button>
+
+            <button onclick="goToChampionship()">
+                🌳 Binary Tree
+            </button>
+
+            <button
+                class="refresh"
+                onclick="loadTraversalData()">
+
+                🔄 Refresh
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        Smart Music Academy-New
+        <br>
+        DSA Project | Tree Traversal
+
+    </footer>
+
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+
+        // =========================================
+        // LOAD TREE TRAVERSAL DATA
+        // =========================================
+
+        function loadTraversalData() {
+
+            document.getElementById("status").innerText =
+                "Loading tree traversal data...";
+
+
+            fetch("/tree-traversal-data")
+
+                .then(response => {
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Unable to load traversal data"
+                        );
+
+                    }
+
+                    return response.json();
+
+                })
+
+                .then(data => {
+
+
+                    // ---------------------------------
+                    // INORDER
+                    // ---------------------------------
+
+                    displayTraversal(
+                        "inorder",
+                        data.inorder
+                    );
+
+
+                    // ---------------------------------
+                    // PREORDER
+                    // ---------------------------------
+
+                    displayTraversal(
+                        "preorder",
+                        data.preorder
+                    );
+
+
+                    // ---------------------------------
+                    // POSTORDER
+                    // ---------------------------------
+
+                    displayTraversal(
+                        "postorder",
+                        data.postorder
+                    );
+
+
+                    document.getElementById("status").innerText =
+                        "✅ Tree traversals loaded successfully";
+
+
+                })
+
+                .catch(error => {
+
+                    console.error(error);
+
+                    document.getElementById("status").innerText =
+                        "❌ Unable to load tree traversal data.";
+
+                });
+
+        }
+
+
+
+        // =========================================
+        // DISPLAY TRAVERSAL
+        // =========================================
+
+        function displayTraversal(
+            elementId,
+            values
+        ) {
+
+            const container =
+                document.getElementById(elementId);
+
+
+            container.innerHTML = "";
+
+
+            if (!values || values.length === 0) {
+
+                container.innerHTML =
+                    "<p>No data available.</p>";
+
+                return;
+
+            }
+
+
+            values.forEach(
+                (value, index) => {
+
+                    const div =
+                        document.createElement("div");
+
+
+                    div.className = "node";
+
+
+                    div.innerHTML =
+                        "<strong>" +
+                        (index + 1) +
+                        ".</strong> " +
+                        formatValue(value);
+
+
+                    container.appendChild(div);
+
+                }
+            );
+
+        }
+
+
+
+        // =========================================
+        // FORMAT NODE VALUE
+        // =========================================
+
+        function formatValue(value) {
+
+            if (
+                typeof value === "object" &&
+                value !== null
+            ) {
+
+                if (value.type === "match") {
+
+                    return "🏆 " +
+                        (value.label || "MATCH");
+
+                }
+
+
+                if (value.student_id) {
+
+                    return (
+                        value.student_id +
+                        " - " +
+                        value.name +
+                        " (" +
+                        value.instrument +
+                        ")"
+                    );
+
+                }
+
+            }
+
+
+            return String(value);
+
+        }
+
+
+
+        // =========================================
+        // DASHBOARD BUTTON
+        // =========================================
+
+        function goToDashboard() {
+
+            window.location.href = "/";
+
+        }
+
+
+
+        // =========================================
+        // CHAMPIONSHIP BUTTON
+        // =========================================
+
+        function goToChampionship() {
+
+            window.location.href =
+                "/championship.html";
+
+        }
+
+
+
+        // =========================================
+        // LOAD DATA WHEN PAGE OPENS
+        // =========================================
+
+        window.onload = function() {
+
+            loadTraversalData();
+
+        };
+
+
+    </script>
+
+
+</body>
+
+</html>

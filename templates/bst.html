@@ -1,0 +1,981 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Music Academy | Binary Search Tree</title>
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+    --navy: #172554;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --green: #16a34a;
+    --red: #dc2626;
+    --bg: #f3f6fc;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(120deg, #172554, #334eaa);
+    color: white;
+    text-align: center;
+    padding: 30px 16px;
+}
+
+header h1 { margin: 0; font-size: 30px; }
+header p { margin-bottom: 0; }
+
+.container {
+    width: 94%;
+    max-width: 1250px;
+    margin: 25px auto;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.07);
+}
+
+h2 { color: var(--navy); margin-top: 0; }
+.description { line-height: 1.8; }
+
+.rule {
+    background: #eef2ff;
+    border-left: 5px solid var(--blue);
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.8;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 14px;
+}
+
+.stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.stat strong {
+    display: block;
+    color: var(--blue);
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+.tree-area {
+    width: 100%;
+    max-height: 650px;
+    overflow: auto;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#dbe3f0 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid #e2e8f0;
+}
+
+#treeSvg {
+    display: block;
+    min-width: 100%;
+}
+
+.edge {
+    stroke: #94a3b8;
+    stroke-width: 3;
+}
+
+.node-circle {
+    fill: white;
+    stroke: var(--navy);
+    stroke-width: 3;
+    transition: fill .25s, stroke .25s;
+}
+
+.node-group { cursor: pointer; }
+
+.node-group:hover .node-circle {
+    stroke: var(--purple);
+    stroke-width: 5;
+}
+
+.node-id {
+    font-size: 14px;
+    font-weight: bold;
+    fill: var(--navy);
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+}
+
+.node-name {
+    font-size: 12px;
+    fill: #475569;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.node-group.visited .node-circle {
+    fill: #dbeafe;
+    stroke: var(--blue);
+}
+
+.node-group.current .node-circle {
+    fill: #fef08a;
+    stroke: #ca8a04;
+    stroke-width: 5;
+}
+
+.node-group.found .node-circle {
+    fill: #bbf7d0;
+    stroke: var(--green);
+    stroke-width: 5;
+}
+
+.node-group.missing .node-circle {
+    fill: #fee2e2;
+    stroke: var(--red);
+}
+
+.search-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 9px;
+    background: var(--navy);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button:hover { opacity: .88; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.secondary { background: var(--blue); }
+.purple { background: var(--purple); }
+.green { background: var(--green); }
+.red { background: var(--red); }
+
+#searchResult {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 9px;
+    background: #f8fafc;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.steps {
+    margin-top: 15px;
+    padding: 0;
+    list-style: none;
+}
+
+.steps li {
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border-left: 4px solid #cbd5e1;
+    border-radius: 6px;
+    line-height: 1.6;
+}
+
+.steps li.active {
+    background: #fef9c3;
+    border-left-color: #ca8a04;
+}
+
+.traversal {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.traversal strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.action-row, .navigation {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.hint {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .card { padding: 16px; }
+    header h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌳 Binary Search Tree</h1>
+    <p>Smart Music Academy-New | Interactive DSA Demonstration</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>📚 Understanding BST</h2>
+        <p class="description">
+            A Binary Search Tree stores values according to a comparison rule.
+            Smaller Student IDs go to the left, and larger Student IDs go to
+            the right. Search follows these comparisons until the student is
+            found or the search reaches an empty position.
+        </p>
+
+        <div class="rule">
+            <strong>BST Rule</strong><br>
+            Smaller ID → Left child<br>
+            Larger ID → Right child<br>
+            Equal ID → Duplicate IDs are not inserted.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>📊 BST Statistics</h2>
+        <div class="stats">
+            <div class="stat">Total Students<strong id="total">0</strong></div>
+            <div class="stat">Tree Height<strong id="height">0</strong></div>
+            <div class="stat">Search Comparisons<strong id="comparisons">0</strong></div>
+            <div class="stat">Tree Status<strong id="status" style="font-size:17px">Loading</strong></div>
+        </div>
+        <p class="hint">
+            Height is measured in levels. An empty tree has height 0.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>🌳 Student BST Visualization</h2>
+        <p class="hint">
+            Select any node to view student details. During a search,
+            yellow indicates the current node, blue indicates a visited
+            node, and green indicates a successful match.
+        </p>
+
+        <div class="tree-area">
+            <svg id="treeSvg" xmlns="http://www.w3.org/2000/svg"
+                 width="1000" height="450" viewBox="0 0 1000 450">
+            </svg>
+        </div>
+
+        <div id="studentDetails" class="traversal">
+            Loading student information...
+        </div>
+
+        <div class="action-row">
+            <button class="secondary" onclick="loadBST()">↻ Reload Students</button>
+            <button onclick="resetSearch()">Reset Search</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>🔍 Animated Student Search</h2>
+        <p>Enter a Student ID, such as S003, to watch the BST search process.</p>
+
+        <div class="search-box">
+            <input id="studentId" type="text"
+                   placeholder="Enter Student ID, e.g. S003"
+                   autocomplete="off">
+
+            <button class="secondary" id="searchButton" onclick="searchStudent()">
+                ▶ Start Search
+            </button>
+
+            <button id="nextButton" onclick="nextSearchStep()" disabled>
+                Next Step →
+            </button>
+
+            <button class="purple" id="autoButton" onclick="autoSearch()" disabled>
+                ▶ Animate
+            </button>
+        </div>
+
+        <div id="searchResult" aria-live="polite">
+            Enter an ID and click Start Search.
+        </div>
+
+        <ol id="searchSteps" class="steps"></ol>
+    </section>
+
+    <section class="card">
+        <h2>🔄 Tree Traversals</h2>
+        <p class="hint">
+            Inorder: Left → Root → Right<br>
+            Preorder: Root → Left → Right<br>
+            Postorder: Left → Right → Root
+        </p>
+
+        <div class="traversal">
+            <strong>Inorder Traversal</strong>
+            <span id="inorder">Loading...</span>
+        </div>
+
+        <div class="traversal">
+            <strong>Preorder Traversal</strong>
+            <span id="preorder">Loading...</span>
+        </div>
+
+        <div class="traversal">
+            <strong>Postorder Traversal</strong>
+            <span id="postorder">Loading...</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>🧠 Algorithm Summary</h2>
+        <div class="rule">
+            <strong>Search operation:</strong><br>
+            1. Start at the root node.<br>
+            2. Compare the target ID with the current ID.<br>
+            3. If equal, the student is found.<br>
+            4. If smaller, move left; otherwise, move right.<br>
+            5. Stop when the student is found or there are no more nodes.
+        </div>
+
+        <p class="hint">
+            Average search time in a reasonably balanced BST is O(log n).
+            In the worst case, a skewed BST takes O(n) time.
+        </p>
+    </section>
+
+    <section class="card">
+        <div class="navigation">
+            <button onclick="location.href='/'">🏠 Dashboard</button>
+            <button onclick="location.href='/championship.html'">🏆 Binary Tree</button>
+            <button onclick="location.href='/tree-traversal.html'">🔄 Tree Traversals</button>
+            <button onclick="location.href='/graph.html'">🌐 Graph</button>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Smart Music Academy-New<br>
+    DSA Phase 2 — Binary Search Tree
+</footer>
+
+<script>
+let students = [];
+let bstRoot = null;
+let searchPath = [];
+let searchIndex = 0;
+let searchTimer = null;
+let selectedId = null;
+let nodePositions = new Map();
+
+class Node {
+    constructor(student) {
+        this.student = student;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+function getId(student) {
+    return String(student.student_id || "").trim().toUpperCase();
+}
+
+function insert(root, student) {
+    if (!root) return new Node(student);
+
+    const id = getId(student);
+    const rootId = getId(root.student);
+
+    if (id < rootId) {
+        root.left = insert(root.left, student);
+    } else if (id > rootId) {
+        root.right = insert(root.right, student);
+    }
+
+    return root;
+}
+
+function buildBST() {
+    bstRoot = null;
+
+    students.forEach(student => {
+        if (getId(student)) {
+            bstRoot = insert(bstRoot, student);
+        }
+    });
+}
+
+async function loadBST() {
+    stopAutoSearch();
+    resetSearch();
+
+    document.getElementById("status").textContent = "Loading";
+
+    try {
+        const response = await fetch("/students", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Student route returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Expected a list of students from /students");
+        }
+
+        students = data;
+        buildBST();
+        drawTree();
+        showTraversals();
+        updateStats();
+
+        document.getElementById("searchResult").textContent =
+            students.length
+                ? "Student data loaded. Enter an ID to start searching."
+                : "No students are available.";
+
+    } catch (error) {
+        console.error("BST loading error:", error);
+
+        document.getElementById("status").textContent = "Error";
+        document.getElementById("searchResult").textContent =
+            "Unable to load students. Check that the Python server is running and /students returns JSON.";
+        document.getElementById("studentDetails").textContent =
+            "Student information is unavailable.";
+    }
+}
+
+function getTreeMetrics(node) {
+    if (!node) {
+        return { height: 0, count: 0 };
+    }
+
+    const left = getTreeMetrics(node.left);
+    const right = getTreeMetrics(node.right);
+
+    return {
+        height: 1 + Math.max(left.height, right.height),
+        count: 1 + left.count + right.count
+    };
+}
+
+function getTraversal(order) {
+    const result = [];
+
+    function visit(node) {
+        if (!node) return;
+
+        if (order === "preorder") {
+            result.push(node.student);
+        }
+
+        visit(node.left);
+
+        if (order === "inorder") {
+            result.push(node.student);
+        }
+
+        visit(node.right);
+
+        if (order === "postorder") {
+            result.push(node.student);
+        }
+    }
+
+    visit(bstRoot);
+    return result;
+}
+
+function showTraversals() {
+    ["inorder", "preorder", "postorder"].forEach(order => {
+        const result = getTraversal(order).map(getId);
+
+        document.getElementById(order).textContent =
+            result.join(" → ") || "No students";
+    });
+}
+
+function updateStats() {
+    const metrics = getTreeMetrics(bstRoot);
+
+    document.getElementById("total").textContent = metrics.count;
+    document.getElementById("height").textContent = metrics.height;
+
+    document.getElementById("status").textContent =
+        metrics.count ? "Ready" : "Empty";
+}
+
+function getPositions() {
+    const positions = new Map();
+    let index = 0;
+    let maxDepth = 0;
+
+    function visit(node, depth) {
+        if (!node) return;
+
+        maxDepth = Math.max(maxDepth, depth);
+
+        visit(node.left, depth + 1);
+
+        positions.set(getId(node.student), {
+            node,
+            x: 100 + index * 145,
+            y: 65 + (depth - 1) * 105
+        });
+
+        index++;
+
+        visit(node.right, depth + 1);
+    }
+
+    visit(bstRoot, 1);
+
+    return {
+        positions,
+        width: Math.max(1000, 200 + index * 145),
+        height: Math.max(450, 100 + maxDepth * 105)
+    };
+}
+
+function svgElement(tag, attributes = {}) {
+    const element = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        tag
+    );
+
+    Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+    });
+
+    return element;
+}
+
+function drawTree() {
+    const svg = document.getElementById("treeSvg");
+
+    svg.innerHTML = "";
+    nodePositions = new Map();
+
+    if (!bstRoot) {
+        svg.setAttribute("width", "1000");
+        svg.setAttribute("height", "200");
+        svg.setAttribute("viewBox", "0 0 1000 200");
+
+        const text = svgElement("text", {
+            x: 500,
+            y: 100,
+            "text-anchor": "middle",
+            fill: "#64748b",
+            "font-size": 20
+        });
+
+        text.textContent = "No students to display";
+        svg.appendChild(text);
+        return;
+    }
+
+    const layout = getPositions();
+
+    nodePositions = layout.positions;
+
+    svg.setAttribute("width", layout.width);
+    svg.setAttribute("height", layout.height);
+    svg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
+
+    // Draw connecting edges first.
+    nodePositions.forEach(position => {
+        const node = position.node;
+
+        [node.left, node.right].forEach(child => {
+            if (!child) return;
+
+            const childPosition =
+                nodePositions.get(getId(child.student));
+
+            if (!childPosition) return;
+
+            const line = svgElement("line", {
+                x1: position.x,
+                y1: position.y + 28,
+                x2: childPosition.x,
+                y2: childPosition.y - 28,
+                class: "edge"
+            });
+
+            svg.appendChild(line);
+        });
+    });
+
+    // Draw student nodes.
+    nodePositions.forEach((position, id) => {
+        const student = position.node.student;
+
+        const group = svgElement("g", {
+            class: "node-group",
+            "data-id": id,
+            tabindex: "0",
+            role: "button",
+            "aria-label": "Student " + id
+        });
+
+        const circle = svgElement("circle", {
+            cx: position.x,
+            cy: position.y,
+            r: 29,
+            class: "node-circle"
+        });
+
+        const idText = svgElement("text", {
+            x: position.x,
+            y: position.y,
+            class: "node-id"
+        });
+
+        idText.textContent = id;
+
+        const nameText = svgElement("text", {
+            x: position.x,
+            y: position.y + 45,
+            class: "node-name"
+        });
+
+        const name = String(student.name || "");
+
+        nameText.textContent =
+            name.length > 19 ? name.slice(0, 17) + "…" : name;
+
+        group.append(circle, idText, nameText);
+
+        group.addEventListener("click", () => showStudent(student));
+
+        group.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                showStudent(student);
+            }
+        });
+
+        svg.appendChild(group);
+    });
+
+    applySearchHighlights();
+}
+
+function showStudent(student) {
+    selectedId = getId(student);
+
+    const details = document.getElementById("studentDetails");
+    details.innerHTML = "";
+
+    const title = document.createElement("strong");
+    title.textContent = student.name || "Student";
+
+    const info = document.createElement("div");
+
+    info.textContent =
+        "ID: " + getId(student) +
+        " | Instrument: " + (student.instrument || "Not specified");
+
+    details.append(title, info);
+}
+
+function applySearchHighlights() {
+    document.querySelectorAll(".node-group").forEach(group => {
+        group.classList.remove("visited", "current", "found", "missing");
+
+        const id = group.dataset.id;
+
+        const visited = searchPath
+            .slice(0, searchIndex)
+            .some(step => step.id === id);
+
+        if (visited) {
+            group.classList.add("visited");
+        }
+    });
+
+    if (searchIndex > 0) {
+        const currentStep = searchPath[searchIndex - 1];
+
+        if (currentStep && currentStep.id !== null) {
+            const currentNode = document.querySelector(
+                `[data-id="${CSS.escape(currentStep.id)}"]`
+            );
+
+            if (currentNode) {
+                currentNode.classList.add(
+                    currentStep.found ? "found" : "current"
+                );
+            }
+        }
+    }
+}
+
+function stopAutoSearch() {
+    if (searchTimer !== null) {
+        clearInterval(searchTimer);
+        searchTimer = null;
+    }
+
+    const button = document.getElementById("autoButton");
+
+    if (button) {
+        button.textContent = "▶ Animate";
+    }
+}
+
+function searchStudent() {
+    stopAutoSearch();
+
+    const input = document.getElementById("studentId");
+    const target = input.value.trim().toUpperCase();
+
+    if (!target) {
+        document.getElementById("searchResult").textContent =
+            "Please enter a Student ID.";
+
+        input.focus();
+        return;
+    }
+
+    if (!bstRoot) {
+        document.getElementById("searchResult").textContent =
+            "The BST is empty. Load student data first.";
+        return;
+    }
+
+    searchPath = [];
+    searchIndex = 0;
+
+    let current = bstRoot;
+
+    while (current) {
+        const currentId = getId(current.student);
+
+        if (target === currentId) {
+            searchPath.push({
+                id: currentId,
+                student: current.student,
+                action: "found",
+                found: true
+            });
+
+            break;
+        }
+
+        const goLeft = target < currentId;
+
+        searchPath.push({
+            id: currentId,
+            student: current.student,
+            action: goLeft ? "left" : "right",
+            found: false
+        });
+
+        current = goLeft ? current.left : current.right;
+    }
+
+    if (
+        !searchPath.length ||
+        !searchPath[searchPath.length - 1].found
+    ) {
+        searchPath.push({
+            id: null,
+            action: "missing",
+            found: false
+        });
+    }
+
+    document.getElementById("comparisons").textContent = "0";
+    document.getElementById("searchSteps").innerHTML = "";
+
+    document.getElementById("nextButton").disabled = false;
+    document.getElementById("autoButton").disabled = false;
+
+    document.getElementById("searchResult").textContent =
+        "Search prepared for " + target +
+        ". Click Next Step or Animate.";
+
+    drawTree();
+
+    // Show the first step immediately.
+    nextSearchStep();
+}
+
+/*
+ FIX:
+ fromAnimation is true only when the timer calls this function.
+ Manual clicks stop the timer; automatic steps do not.
+*/
+function nextSearchStep(fromAnimation = false) {
+    if (!fromAnimation) {
+        stopAutoSearch();
+    }
+
+    if (searchIndex >= searchPath.length) {
+        return;
+    }
+
+    const step = searchPath[searchIndex];
+    searchIndex++;
+
+    const comparisons = searchPath
+        .slice(0, searchIndex)
+        .filter(item => item.id !== null).length;
+
+    document.getElementById("comparisons").textContent = comparisons;
+
+    const list = document.getElementById("searchSteps");
+    const li = document.createElement("li");
+
+    if (step.action === "found") {
+        li.textContent =
+            "Step " + searchIndex +
+            ": Compare with " + step.id +
+            ". IDs match! Student found: " +
+            (step.student.name || "Student") + ".";
+
+        showStudent(step.student);
+
+        document.getElementById("searchResult").textContent =
+            "✅ Student found: " + step.id +
+            " — " + (step.student.name || "Student") +
+            ". Comparisons: " + comparisons + ".";
+
+    } else if (step.action === "missing") {
+        li.textContent =
+            "Search reached an empty position. " +
+            "The requested Student ID was not found.";
+
+        document.getElementById("searchResult").textContent =
+            "❌ Student not found. Comparisons: " +
+            comparisons + ".";
+
+    } else {
+        li.textContent =
+            "Step " + searchIndex +
+            ": Compare target with " + step.id +
+            ". Move " + step.action.toUpperCase() + ".";
+
+        document.getElementById("searchResult").textContent =
+            "Checking " + step.id +
+            " — moving " + step.action + ".";
+    }
+
+    list.appendChild(li);
+
+    list.querySelectorAll("li").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    li.classList.add("active");
+
+    applySearchHighlights();
+
+    const finished = searchIndex >= searchPath.length;
+
+    document.getElementById("nextButton").disabled = finished;
+    document.getElementById("autoButton").disabled = finished;
+}
+
+function autoSearch() {
+    if (searchIndex >= searchPath.length || searchTimer !== null) {
+        return;
+    }
+
+    document.getElementById("autoButton").textContent = "Animating...";
+
+    searchTimer = setInterval(() => {
+        if (searchIndex >= searchPath.length) {
+            stopAutoSearch();
+            return;
+        }
+
+        // IMPORTANT: pass true so nextSearchStep does not clear the timer.
+        nextSearchStep(true);
+
+        if (searchIndex >= searchPath.length) {
+            stopAutoSearch();
+        }
+    }, 1000);
+}
+
+function resetSearch() {
+    stopAutoSearch();
+
+    searchPath = [];
+    searchIndex = 0;
+
+    document.getElementById("comparisons").textContent = "0";
+    document.getElementById("searchSteps").innerHTML = "";
+
+    document.getElementById("searchResult").textContent =
+        "Enter an ID and click Start Search.";
+
+    document.getElementById("nextButton").disabled = true;
+    document.getElementById("autoButton").disabled = true;
+
+    drawTree();
+}
+
+document.getElementById("studentId").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        searchStudent();
+    }
+});
+
+loadBST();
+</script>
+
+</body>
+</html>

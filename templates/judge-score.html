@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Judge Performance Evaluation</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #222;
+            min-height: 100vh;
+        }
+
+        /* ================= HEADER ================= */
+
+        header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        /* ================= CONTAINER ================= */
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        /* ================= CARD ================= */
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+        }
+
+        /* ================= FORM ================= */
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 7px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        /* ================= SCORE BOX ================= */
+
+        .score-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f4ff;
+            border-radius: 10px;
+            border-left: 5px solid #4f46e5;
+        }
+
+        .score-info p {
+            margin: 5px 0;
+        }
+
+        /* ================= BUTTON ================= */
+
+        .button-area {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .save-btn {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #3730a3;
+        }
+
+        .clear-btn {
+            background: #e5e7eb;
+            color: #222;
+        }
+
+        .clear-btn:hover {
+            background: #d1d5db;
+        }
+
+        /* ================= RESULT ================= */
+
+        #result {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            border-left: 5px solid #10b981;
+        }
+
+        #result h3 {
+            color: #047857;
+            margin-bottom: 10px;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #4f46e5;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5ff;
+        }
+
+        /* ================= NAVIGATION ================= */
+
+        .navigation {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .navigation a {
+            display: inline-block;
+            text-decoration: none;
+            background: #111827;
+            color: white;
+            padding: 11px 18px;
+            margin: 5px;
+            border-radius: 8px;
+        }
+
+        .navigation a:hover {
+            background: #374151;
+        }
+
+        /* ================= MESSAGE ================= */
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header>
+
+        <h1>🎤 Smart Music Academy</h1>
+
+        <p>Judge Performance Evaluation System</p>
+
+    </header>
+
+
+    <div class="container">
+
+
+        <!-- ================= SCORE FORM ================= -->
+
+        <div class="card">
+
+            <h2>🏆 Judge Performance Evaluation</h2>
+
+
+            <label for="student">
+                Select Participant
+            </label>
+
+            <select id="student">
+
+                <option value="">
+                    -- Select Participant --
+                </option>
+
+            </select>
+
+
+            <label for="vocal">
+                Vocal Score (0 - 100)
+            </label>
+
+            <input
+                type="number"
+                id="vocal"
+                min="0"
+                max="100"
+                placeholder="Enter vocal score"
+            >
+
+
+            <label for="rhythm">
+                Rhythm Score (0 - 100)
+            </label>
+
+            <input
+                type="number"
+                id="rhythm"
+                min="0"
+                max="100"
+                placeholder="Enter rhythm score"
+            >
+
+
+            <div class="score-info">
+
+                <p>
+                    <strong>Formula:</strong>
+                    (Vocal × 3) + (Rhythm ÷ 2)
+                </p>
+
+                <p>
+                    The system will convert the expression
+                    from Infix to Postfix before calculating
+                    the final score.
+                </p>
+
+            </div>
+
+
+            <div class="button-area">
+
+                <button
+                    class="save-btn"
+                    onclick="saveScore()"
+                >
+                    Calculate & Save Score
+                </button>
+
+
+                <button
+                    class="clear-btn"
+                    onclick="clearForm()"
+                >
+                    Clear
+                </button>
+
+            </div>
+
+
+            <div id="message"></div>
+
+
+            <!-- ================= RESULT ================= -->
+
+            <div id="result">
+
+                <h3>✅ Score Calculated</h3>
+
+                <p>
+                    <strong>Infix:</strong>
+                    <span id="infix"></span>
+                </p>
+
+                <p>
+                    <strong>Postfix:</strong>
+                    <span id="postfix"></span>
+                </p>
+
+                <p>
+                    <strong>Final Score:</strong>
+                    <span id="finalScore"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= SAVED SCORES ================= -->
+
+        <div class="card">
+
+            <h2>📊 Saved Judge Scores</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Student ID</th>
+
+                            <th>Name</th>
+
+                            <th>Vocal</th>
+
+                            <th>Rhythm</th>
+
+                            <th>Final Score</th>
+
+                            <th>Date</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="scoreTable">
+
+                        <tr>
+
+                            <td colspan="6">
+                                Loading scores...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= NAVIGATION ================= -->
+
+        <div class="navigation">
+
+            <a href="/">
+                🏠 Dashboard
+            </a>
+
+            <a href="/championship.html">
+                🏆 Championship
+            </a>
+
+            <a href="/students.html">
+                👨‍🎓 Students
+            </a>
+
+        </div>
+
+
+    </div>
+
+
+    <script>
+
+        // ==================================================
+        // LOAD STUDENTS
+        // ==================================================
+
+        async function loadStudents() {
+
+            try {
+
+                const response = await fetch("/students");
+
+                const students = await response.json();
+
+                const select =
+                    document.getElementById("student");
+
+                select.innerHTML =
+                    '<option value="">-- Select Participant --</option>';
+
+
+                students.forEach(student => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value =
+                        student.student_id;
+
+                    option.textContent =
+                        student.student_id +
+                        " - " +
+                        student.name;
+
+                    select.appendChild(option);
+
+                });
+
+            }
+
+            catch (error) {
+
+                showMessage(
+                    "Unable to load participants.",
+                    "red"
+                );
+
+            }
+
+        }
+
+
+        // ==================================================
+        // SAVE SCORE
+        // ==================================================
+
+        async function saveScore() {
+
+            const studentId =
+                document.getElementById("student").value;
+
+            const vocal =
+                document.getElementById("vocal").value;
+
+            const rhythm =
+                document.getElementById("rhythm").value;
+
+
+            // ----------------------------------------------
+            // VALIDATION
+            // ----------------------------------------------
+
+            if (!studentId) {
+
+                showMessage(
+                    "Please select a participant.",
+                    "red"
+                );
+
+                return;
+            }
+
+
+            if (
+                vocal === "" ||
+                rhythm === ""
+            ) {
+
+                showMessage(
+                    "Please enter both scores.",
+                    "red"
+                );
+
+                return;
+            }
+
+
+            if (
+                Number(vocal) < 0 ||
+                Number(vocal) > 100 ||
+                Number(rhythm) < 0 ||
+                Number(rhythm) > 100
+            ) {
+
+                showMessage(
+                    "Scores must be between 0 and 100.",
+                    "red"
+                );
+
+                return;
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    "/save-score",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            student_id: studentId,
+
+                            vocal: Number(vocal),
+
+                            rhythm: Number(rhythm)
+
+                        })
+                    }
+                );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.success) {
+
+                    // --------------------------------------
+                    // SHOW RESULT
+                    // --------------------------------------
+
+                    document.getElementById(
+                        "result"
+                    ).style.display = "block";
+
+
+                    document.getElementById(
+                        "infix"
+                    ).textContent =
+                        data.score.infix;
+
+
+                    document.getElementById(
+                        "postfix"
+                    ).textContent =
+                        data.score.postfix;
+
+
+                    document.getElementById(
+                        "finalScore"
+                    ).textContent =
+                        data.score.final_score;
+
+
+                    showMessage(
+                        "Score saved successfully! ✅",
+                        "green"
+                    );
+
+
+                    // --------------------------------------
+                    // REFRESH TABLE
+                    // --------------------------------------
+
+                    loadScores();
+
+                }
+
+                else {
+
+                    showMessage(
+                        data.message ||
+                        "Unable to save score.",
+                        "red"
+                    );
+
+                }
+
+            }
+
+            catch (error) {
+
+                showMessage(
+                    "Server error. Please check that app.py is running.",
+                    "red"
+                );
+
+            }
+
+        }
+
+
+        // ==================================================
+        // LOAD SAVED SCORES
+        // ==================================================
+
+        async function loadScores() {
+
+            try {
+
+                const response =
+                    await fetch("/scores");
+
+                const scores =
+                    await response.json();
+
+
+                const table =
+                    document.getElementById(
+                        "scoreTable"
+                    );
+
+
+                if (
+                    !scores ||
+                    scores.length === 0
+                ) {
+
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                No scores saved yet.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+
+                table.innerHTML = "";
+
+
+                scores.forEach(score => {
+
+                    const row =
+                        document.createElement("tr");
+
+
+                    row.innerHTML = `
+
+                        <td>
+                            ${score.student_id}
+                        </td>
+
+                        <td>
+                            ${score.name}
+                        </td>
+
+                        <td>
+                            ${score.vocal}
+                        </td>
+
+                        <td>
+                            ${score.rhythm}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ${score.final_score}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${score.date || "-"}
+                        </td>
+
+                    `;
+
+
+                    table.appendChild(row);
+
+                });
+
+            }
+
+            catch (error) {
+
+                document.getElementById(
+                    "scoreTable"
+                ).innerHTML = `
+
+                    <tr>
+
+                        <td colspan="6">
+                            Unable to load scores.
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+        }
+
+
+        // ==================================================
+        // CLEAR FORM
+        // ==================================================
+
+        function clearForm() {
+
+            document.getElementById(
+                "student"
+            ).value = "";
+
+
+            document.getElementById(
+                "vocal"
+            ).value = "";
+
+
+            document.getElementById(
+                "rhythm"
+            ).value = "";
+
+
+            document.getElementById(
+                "result"
+            ).style.display = "none";
+
+
+            document.getElementById(
+                "message"
+            ).textContent = "";
+
+        }
+
+
+        // ==================================================
+        // SHOW MESSAGE
+        // ==================================================
+
+        function showMessage(
+            message,
+            color
+        ) {
+
+            const element =
+                document.getElementById(
+                    "message"
+                );
+
+            element.textContent =
+                message;
+
+            element.style.color =
+                color;
+
+        }
+
+
+        // ==================================================
+        // PAGE LOAD
+        // ==================================================
+
+        loadStudents();
+
+        loadScores();
+
+    </script>
+
+</body>
+
+</html>

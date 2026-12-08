@@ -1,0 +1,226 @@
+[
+    {
+        "song_id": "SONG001",
+        "song_name": "Kesariya",
+        "artist": "Arijit Singh",
+        "genre": "Bollywood",
+        "duration": "4:28"
+    },
+    {
+        "song_id": "SONG002",
+        "song_name": "Tum Hi Ho",
+        "artist": "Arijit Singh",
+        "genre": "Romantic",
+        "duration": "4:22"
+    },
+    {
+        "song_id": "SONG003",
+        "song_name": "Apna Bana Le",
+        "artist": "Arijit Singh",
+        "genre": "Bollywood",
+        "duration": "4:21"
+    },
+    {
+        "song_id": "SONG004",
+        "song_name": "Tujh Mein Rab Dikhta Hai",
+        "artist": "Roop Kumar Rathod",
+        "genre": "Romantic",
+        "duration": "4:41"
+    },
+    {
+        "song_id": "SONG005",
+        "song_name": "Chaleya",
+        "artist": "Arijit Singh, Shilpa Rao",
+        "genre": "Bollywood",
+        "duration": "3:20"
+    },
+    {
+        "song_id": "SONG006",
+        "song_name": "Tere Vaaste",
+        "artist": "Varun Jain, Shadab Faridi, Altamash Faridi",
+        "genre": "Bollywood",
+        "duration": "3:09"
+    },
+    {
+        "song_id": "SONG007",
+        "song_name": "Raabta",
+        "artist": "Arijit Singh",
+        "genre": "Romantic",
+        "duration": "4:03"
+    },
+    {
+        "song_id": "SONG008",
+        "song_name": "Hawayein",
+        "artist": "Arijit Singh",
+        "genre": "Romantic",
+        "duration": "4:50"
+    },
+    {
+        "song_id": "SONG009",
+        "song_name": "Shayad",
+        "artist": "Arijit Singh",
+        "genre": "Romantic",
+        "duration": "4:07"
+    },
+    {
+        "song_id": "SONG010",
+        "song_name": "Channa Mereya",
+        "artist": "Arijit Singh",
+        "genre": "Sad",
+        "duration": "4:49"
+    },
+    {
+        "song_id": "SONG011",
+        "song_name": "Agar Tum Saath Ho",
+        "artist": "Alka Yagnik, Arijit Singh",
+        "genre": "Sad",
+        "duration": "5:41"
+    },
+    {
+        "song_id": "SONG012",
+        "song_name": "Phir Le Aya Dil",
+        "artist": "Arijit Singh",
+        "genre": "Sad",
+        "duration": "5:05"
+    },
+    {
+        "song_id": "SONG013",
+        "song_name": "Kala Chashma",
+        "artist": "Amar Arshi, Badshah, Neha Kakkar",
+        "genre": "Party",
+        "duration": "3:07"
+    },
+    {
+        "song_id": "SONG014",
+        "song_name": "Ghungroo",
+        "artist": "Arijit Singh, Shilpa Rao",
+        "genre": "Party",
+        "duration": "5:02"
+    },
+    {
+        "song_id": "SONG015",
+        "song_name": "Nashe Si Chadh Gayi",
+        "artist": "Arijit Singh",
+        "genre": "Party",
+        "duration": "3:57"
+    },
+    {
+        "song_id": "SONG016",
+        "song_name": "Lag Ja Gale",
+        "artist": "Lata Mangeshkar",
+        "genre": "Classical",
+        "duration": "4:18"
+    },
+    {
+        "song_id": "SONG017",
+        "song_name": "Aaj Jaane Ki Zid Na Karo",
+        "artist": "Farida Khanum",
+        "genre": "Classical",
+        "duration": "7:20"
+    },
+    {
+        "song_id": "SONG018",
+        "song_name": "Abhi Na Jao Chhod Kar",
+        "artist": "Mohammed Rafi, Asha Bhosle",
+        "genre": "Classical",
+        "duration": "4:15"
+    },
+    {
+        "song_id": "SONG019",
+        "song_name": "Shree Hanuman Chalisa",
+        "artist": "Hariharan",
+        "genre": "Devotional",
+        "duration": "9:45"
+    },
+    {
+        "song_id": "SONG020",
+        "song_name": "Achyutam Keshavam",
+        "artist": "Traditional devotional",
+        "genre": "Devotional",
+        "duration": "5:12"
+    },
+    {
+        "song_id": "SONG021",
+        "song_name": "Kun Faya Kun",
+        "artist": "A.R. Rahman, Javed Ali, Mohit Chauhan",
+        "genre": "Devotional",
+        "duration": "7:50"
+    },
+    {
+        "song_id": "SONG022",
+        "song_name": "Excuses",
+        "artist": "AP Dhillon, Gurinder Gill",
+        "genre": "Punjabi",
+        "duration": "2:56"
+    },
+    {
+        "song_id": "SONG023",
+        "song_name": "Lover",
+        "artist": "Diljit Dosanjh",
+        "genre": "Punjabi",
+        "duration": "3:09"
+    },
+    {
+        "song_id": "SONG024",
+        "song_name": "Heeriye",
+        "artist": "Jasleen Royal, Arijit Singh",
+        "genre": "Punjabi",
+        "duration": "3:14"
+    },
+    {
+        "song_id": "SONG025",
+        "song_name": "Husn",
+        "artist": "Anuv Jain",
+        "genre": "Indie / Acoustic",
+        "duration": "3:37"
+    },
+    {
+        "song_id": "SONG026",
+        "song_name": "Alag Aasmaan",
+        "artist": "Anuv Jain",
+        "genre": "Indie / Acoustic",
+        "duration": "3:32"
+    },
+    {
+        "song_id": "SONG027",
+        "song_name": "Kasoor",
+        "artist": "Prateek Kuhad",
+        "genre": "Indie / Acoustic",
+        "duration": "3:18"
+    },
+    {
+        "song_id": "SONG028",
+        "song_name": "Ilahi",
+        "artist": "Arijit Singh",
+        "genre": "Bollywood",
+        "duration": "3:48"
+    },
+    {
+        "song_id": "SONG029",
+        "song_name": "Gerua",
+        "artist": "Arijit Singh, Antara Mitra",
+        "genre": "Romantic",
+        "duration": "5:46"
+    },
+    {
+        "song_id": "SONG030",
+        "song_name": "Badtameez Dil",
+        "artist": "Benny Dayal, Shefali Alvares",
+        "genre": "Party",
+        "duration": "4:12"
+    },
+    {
+        "song_id": "SONG031",
+        "song_name": "Tera Yaar Hoon Main",
+        "artist": "Arijit Singh",
+        "genre": "Sad",
+        "duration": "4:24"
+    },
+    {
+        "song_id": "SONG032",
+        "song_name": "O Re Piya",
+        "artist": "Rahat Fateh Ali Khan",
+        "genre": "Classical",
+        "duration": "6:19"
+    }
+]

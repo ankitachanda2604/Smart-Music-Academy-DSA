@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Song Pattern Finder - Smart Music Academy</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <h2>🎵 Smart Music</h2>
+
+        <a href="/index.html">🏠 Dashboard</a>
+
+        <a href="/students.html">👨‍🎤 Student Directory</a>
+
+        <a href="/playlist.html">🎵 Playlist & History</a>
+
+        <a href="/submissions.html">📥 Assignment Drop Box</a>
+
+        <a href="/score-calculator.html">🧮 Score Calculator</a>
+
+        <a href="/song-pattern.html">🔄 Song Pattern Finder</a>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <div class="page-header">
+
+            <h1>🎵 Song Pattern Finder</h1>
+
+            <p>
+                Iteration vs Recursion for rhythm pattern analysis
+            </p>
+
+        </div>
+
+
+        <!-- CARD -->
+        <div class="card">
+
+            <h2>🎼 Enter Rhythm Pattern</h2>
+
+            <p>
+                Enter rhythm beats separated by spaces.
+            </p>
+
+            <input
+                type="text"
+                id="patternInput"
+                placeholder="Example: 1 2 3 4 5 6 7 8"
+            >
+
+            <br><br>
+
+            <button onclick="runIterative()">
+                ▶ Run Iterative
+            </button>
+
+            <button onclick="runRecursive()">
+                🔁 Run Recursive
+            </button>
+
+        </div>
+
+
+        <!-- RESULT -->
+        <div class="card">
+
+            <h2>📊 Analysis Result</h2>
+
+            <div id="result">
+
+                <p>
+                    Enter a rhythm pattern and select a method.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- INFORMATION -->
+        <div class="card">
+
+            <h2>📚 Iteration vs Recursion</h2>
+
+            <p>
+                <strong>Iteration:</strong>
+                Uses a loop to process the rhythm pattern.
+            </p>
+
+            <p>
+                <strong>Recursion:</strong>
+                A function calls itself to process the rhythm pattern.
+            </p>
+
+            <p>
+                The system measures the actual execution time of both methods.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Get rhythm pattern
+        function getPattern() {
+
+            const input =
+                document.getElementById("patternInput").value.trim();
+
+            if (input === "") {
+
+                alert("Please enter a rhythm pattern.");
+
+                return null;
+            }
+
+            const beats = input.split(/\s+/);
+
+            return beats;
+        }
+
+
+        // ITERATION
+        function iterativeCount(beats) {
+
+            let count = 0;
+
+            for (let i = 0; i < beats.length; i++) {
+
+                count++;
+
+            }
+
+            return count;
+        }
+
+
+        // RECURSION
+        function recursiveCount(beats, index = 0) {
+
+            if (index >= beats.length) {
+
+                return 0;
+
+            }
+
+            return 1 + recursiveCount(beats, index + 1);
+
+        }
+
+
+        // Show result
+        function showResult(
+            beats,
+            count,
+            method,
+            executionTime
+        ) {
+
+            document.getElementById("result").innerHTML = `
+
+                <p>
+                    <strong>Rhythm Pattern:</strong>
+                    ${beats.join(" ")}
+                </p>
+
+                <p>
+                    <strong>Beat Count:</strong>
+                    ${count}
+                </p>
+
+                <p>
+                    <strong>Method:</strong>
+                    ${method}
+                </p>
+
+                <p>
+                    <strong>Execution Time:</strong>
+                    ${executionTime.toFixed(6)} ms
+                </p>
+
+            `;
+
+        }
+
+
+        // Run Iterative
+        function runIterative() {
+
+            const beats = getPattern();
+
+            if (beats === null) {
+
+                return;
+
+            }
+
+            const startTime = performance.now();
+
+            const count = iterativeCount(beats);
+
+            const endTime = performance.now();
+
+            const executionTime =
+                endTime - startTime;
+
+            showResult(
+                beats,
+                count,
+                "Iteration",
+                executionTime
+            );
+
+        }
+
+
+        // Run Recursive
+        function runRecursive() {
+
+            const beats = getPattern();
+
+            if (beats === null) {
+
+                return;
+
+            }
+
+            const startTime = performance.now();
+
+            const count =
+                recursiveCount(beats);
+
+            const endTime = performance.now();
+
+            const executionTime =
+                endTime - startTime;
+
+            showResult(
+                beats,
+                count,
+                "Recursion",
+                executionTime
+            );
+
+        }
+
+    </script>
+
+</body>
+</html>

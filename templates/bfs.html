@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BFS Visualizer - Smart Music Academy</title>
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f5f7ff;
+    color: #26334a;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 22px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(40,60,100,.08);
+}
+
+h1 { color: #5146b8; margin-top: 0; }
+h2 { color: #38466b; font-size: 21px; }
+
+.subtitle { color: #68758c; line-height: 1.7; }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 17px;
+}
+
+select, button {
+    padding: 11px 15px;
+    border: 1px solid #d6dbea;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+button {
+    background: #6256d9;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { filter: brightness(.93); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+
+.green { background: #13865a; }
+.gray { background: #65738b; }
+.red { background: #c94c62; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.stat {
+    background: #f0efff;
+    padding: 15px;
+    border-radius: 12px;
+    color: #6559b8;
+    font-size: 14px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 21px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    background: #f0efff;
+    border-left: 5px solid #6256d9;
+    border-radius: 10px;
+    padding: 15px;
+    line-height: 1.7;
+    margin-top: 17px;
+}
+
+.progress {
+    background: #e8eaf2;
+    height: 9px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+#progressFill {
+    height: 100%;
+    width: 0;
+    background: #19a875;
+    transition: width .3s;
+}
+
+.graph-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #fbfcff;
+    border: 1px solid #e5e9f5;
+    border-radius: 14px;
+    margin-top: 15px;
+}
+
+#graphSvg {
+    width: 100%;
+    min-width: 340px;
+    display: block;
+    min-height: 300px;
+}
+
+.edge {
+    stroke: #ccd3e4;
+    stroke-width: 2.5;
+    transition: stroke .3s, stroke-width .3s;
+}
+
+.edge.active {
+    stroke: #f0a126;
+    stroke-width: 5;
+}
+
+.node-circle {
+    fill: #e7e9f6;
+    stroke: #aab3d0;
+    stroke-width: 2.5;
+    transition: fill .3s, stroke .3s;
+}
+
+.node.current .node-circle {
+    fill: #ffe09a;
+    stroke: #e7a11a;
+    stroke-width: 4;
+}
+
+.node.visited .node-circle {
+    fill: #b9f0d1;
+    stroke: #199b66;
+}
+
+.node.queued .node-circle {
+    fill: #c9e1ff;
+    stroke: #3985e8;
+}
+
+.node text {
+    font-size: 12px;
+    text-anchor: middle;
+    fill: #26334a;
+    font-weight: bold;
+}
+
+.node .node-name { font-size: 12px; }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+.dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-current { background: #ffe09a; border: 2px solid #e7a11a; }
+.dot-visited { background: #b9f0d1; border: 2px solid #199b66; }
+.dot-queued { background: #c9e1ff; border: 2px solid #3985e8; }
+.dot-normal { background: #e7e9f6; border: 2px solid #aab3d0; }
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.chip {
+    padding: 10px 13px;
+    background: #f0efff;
+    border: 1px solid #d4d0ff;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.chip.front {
+    background: #ffe7ad;
+    border-color: #e7a11a;
+}
+
+.chip.visited {
+    background: #d7f8e5;
+    border-color: #83d6a8;
+}
+
+.chip.current {
+    background: #ffe7ad;
+    border-color: #e7a11a;
+}
+
+.empty { color: #8791a5; font-style: italic; }
+
+.explanation {
+    background: #f7f6ff;
+    border: 1px solid #e1deff;
+    padding: 18px;
+    border-radius: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.explanation h3 { margin-top: 0; color: #5146b8; }
+
+.explanation p { margin-bottom: 10px; }
+
+.traversal {
+    line-height: 2.5;
+    overflow-wrap: anywhere;
+}
+
+.arrow { color: #7b70cf; font-weight: bold; padding: 0 5px; }
+
+.note {
+    font-size: 13px;
+    color: #788398;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    .container { padding: 10px; }
+    .card { padding: 15px; }
+    select { max-width: 100%; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <section class="card">
+        <h1>🎵 BFS — Interactive Visualizer</h1>
+
+        <p class="subtitle">
+            Breadth First Search visits connected students level by level.
+            It uses a <b>queue</b>: the student who enters first is processed first.
+            Students are connected when they use the same instrument in this project.
+        </p>
+
+        <div class="controls">
+            <label for="startStudent"><b>Start with:</b></label>
+            <select id="startStudent">
+                <option>Loading students...</option>
+            </select>
+            <button onclick="prepareBFS()">Prepare BFS</button>
+        </div>
+
+        <div class="status" id="message">
+            Loading the academy graph...
+        </div>
+
+        <div class="stats">
+            <div class="stat">Step<strong id="stepCount">0 / 0</strong></div>
+            <div class="stat">Processing<strong id="currentStudent">—</strong></div>
+            <div class="stat">Students Visited<strong id="visitedCount">0</strong></div>
+            <div class="stat">Students Waiting<strong id="queueSize">0</strong></div>
+        </div>
+
+        <div class="controls">
+            <button class="gray" id="previousBtn" onclick="previousStep()" disabled>⏮ Previous</button>
+            <button class="green" id="playBtn" onclick="togglePlay()" disabled>▶ Play</button>
+            <button id="nextBtn" onclick="nextStep()" disabled>Next Step ⏭</button>
+            <button class="red" onclick="resetBFS()">↻ Reset</button>
+        </div>
+
+        <div class="progress">
+            <div id="progressFill"></div>
+        </div>
+        <p class="note">Use Next Step to understand the algorithm one action at a time.</p>
+    </section>
+
+    <section class="card">
+        <h2>🗺️ Watch the Students in the Graph</h2>
+        <p class="subtitle">
+            Each circle is a student. Lines show connections.
+            Watch the circle colours change as BFS runs.
+        </p>
+
+        <div class="graph-wrap">
+            <svg id="graphSvg" viewBox="0 0 800 420"
+                 role="img" aria-label="Animated BFS student graph">
+                <text x="400" y="210" text-anchor="middle" fill="#68758c">
+                    Prepare BFS to display the graph.
+                </text>
+            </svg>
+        </div>
+
+        <div class="legend">
+            <span><i class="dot dot-current"></i> Current student</span>
+            <span><i class="dot dot-visited"></i> Already visited</span>
+            <span><i class="dot dot-queued"></i> Waiting in queue</span>
+            <span><i class="dot dot-normal"></i> Not visited yet</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>📋 Queue — Who Is Waiting?</h2>
+        <p class="subtitle">
+            FRONT means the next student to process. New students join at the BACK.
+        </p>
+        <div class="list" id="queueDisplay">
+            <span class="empty">Prepare BFS to begin.</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>✅ Students Already Visited</h2>
+        <div class="list" id="visitedDisplay">
+            <span class="empty">No students visited yet.</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>💡 Understand This Step</h2>
+        <div class="explanation" id="explanation">
+            <h3>Ready to begin!</h3>
+            Select a starting student and press Prepare BFS.
+            Then press Next Step to watch how the algorithm works.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>🏆 BFS Traversal Order</h2>
+        <p class="subtitle">
+            This list shows the order in which students are visited.
+        </p>
+        <div class="traversal" id="traversalDisplay">
+            <span class="empty">Traversal will appear here.</span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>🎓 Remember These Rules</h2>
+        <div class="explanation">
+            <p><b>1. Start:</b> Put the selected student into the queue.</p>
+            <p><b>2. Visit:</b> Remove the student at the front of the queue.</p>
+            <p><b>3. Find connections:</b> Check the student's connected neighbours.</p>
+            <p><b>4. Avoid duplicates:</b> Add only students not discovered before.</p>
+            <p><b>5. Repeat:</b> Continue until the queue becomes empty.</p>
+            <p><b>Important:</b> BFS only reaches students connected to the starting student. Disconnected students will not appear in that traversal.</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+let graphData = null;
+let steps = [];
+let stepIndex = -1;
+let playTimer = null;
+
+const $ = id => document.getElementById(id);
+
+let studentMap = {};
+let positions = {};
+
+function getName(id) {
+    const student = studentMap[String(id)];
+    return student ? student.name : String(id);
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[ch]);
+}
+
+async function loadStudents() {
+    try {
+        const response = await fetch("/graph-data");
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Could not load graph data.");
+        }
+
+        graphData = data;
+
+        const students = data.students || [];
+        const select = $("startStudent");
+        select.innerHTML = "";
+
+        studentMap = {};
+        students.forEach(student => {
+            studentMap[String(student.student_id)] = student;
+
+            const option = document.createElement("option");
+            option.value = student.student_id;
+            option.textContent = `${student.name} (${student.student_id})`;
+            select.appendChild(option);
+        });
+
+        if (!students.length) {
+            $("message").textContent = "No students found. Please check your student data.";
+            return;
+        }
+
+        $("message").textContent =
+            "Students loaded! Choose a starting student and follow the animation.";
+
+        prepareBFS();
+
+    } catch (error) {
+        $("message").textContent =
+            "Could not load the graph: " + error.message +
+            ". Please check that app.py is running.";
+    }
+}
+
+function prepareBFS() {
+    stopPlay();
+
+    if (!graphData) return;
+
+    const start = $("startStudent").value;
+    const adjacency = graphData.adjacency_list || {};
+    const students = graphData.students || [];
+    const knownIds = new Set(students.map(s => String(s.student_id)));
+
+    if (!start || !knownIds.has(String(start))) {
+        $("message").textContent = "Please choose a valid starting student.";
+        return;
+    }
+
+    steps = [];
+    stepIndex = -1;
+
+    const queue = [String(start)];
+    const discovered = new Set([String(start)]);
+    const visited = [];
+    const traversal = [];
+
+    steps.push({
+        type: "start",
+        current: String(start),
+        queue: [...queue],
+        discovered: [...discovered],
+        visited: [...visited],
+        traversal: [...traversal],
+        title: "BFS is starting!",
+        what: `We selected ${getName(start)} as the starting student.`,
+        why: "Every search needs a starting point. We put this student into the queue first.",
+        action: "The starting student has entered the queue."
+    });
+
+    while (queue.length > 0) {
+        const current = queue.shift();
+
+        visited.push(current);
+        traversal.push(current);
+
+        steps.push({
+            type: "visit",
+            current,
+            queue: [...queue],
+            discovered: [...discovered],
+            visited: [...visited],
+            traversal: [...traversal],
+            title: `Now visiting ${getName(current)}`,
+            what: `We removed ${getName(current)} from the FRONT of the queue and visited this student.`,
+            why: "A queue follows First In, First Out (FIFO). The student who entered earliest must be processed first.",
+            action: `${getName(current)} has been visited.`
+        });
+
+        const neighbours = (adjacency[current] || adjacency[String(current)] || [])
+            .map(String);
+
+        if (neighbours.length === 0) {
+            steps.push({
+                type: "no-neighbours",
+                current,
+                queue: [...queue],
+                discovered: [...discovered],
+                visited: [...visited],
+                traversal: [...traversal],
+                title: `Checking ${getName(current)}'s connections`,
+                what: `${getName(current)} has no connected students to check.`,
+                why: "There are no neighbours to add from this student. BFS will continue with anyone already waiting in the queue.",
+                action: "No connected students were found."
+            });
+        }
+
+        for (const neighbour of neighbours) {
+            if (!knownIds.has(neighbour)) continue;
+
+            if (!discovered.has(neighbour)) {
+                discovered.add(neighbour);
+                queue.push(neighbour);
+
+                steps.push({
+                    type: "discover",
+                    current,
+                    target: neighbour,
+                    queue: [...queue],
+                    discovered: [...discovered],
+                    visited: [...visited],
+                    traversal: [...traversal],
+                    title: `Found ${getName(neighbour)}!`,
+                    what: `${getName(neighbour)} is connected to ${getName(current)}. We added ${getName(neighbour)} to the BACK of the queue.`,
+                    why: `${getName(neighbour)} has not been discovered before. Adding this student means BFS can visit them later.`,
+                    action: `${getName(neighbour)} is now waiting in the queue.`
+                });
+            } else {
+                steps.push({
+                    type: "skip",
+                    current,
+                    target: neighbour,
+                    queue: [...queue],
+                    discovered: [...discovered],
+                    visited: [...visited],
+                    traversal: [...traversal],
+                    title: `${getName(neighbour)} is already discovered`,
+                    what: `We found a connection to ${getName(neighbour)}, but this student has already been discovered.`,
+                    why: "We do not add the same student twice. This prevents duplicate visits and keeps the search organised.",
+                    action: "Duplicate student skipped."
+                });
+            }
+        }
+    }
+
+    steps.push({
+        type: "complete",
+        current: "",
+        queue: [],
+        discovered: [...discovered],
+        visited: [...visited],
+        traversal: [...traversal],
+        title: "🎉 BFS is complete!",
+        what: "The queue is empty. There are no more waiting students to process.",
+        why: "BFS has visited every student reachable from the selected starting student. Any disconnected students are outside this traversal.",
+        action: "BFS completed successfully."
+    });
+
+    drawGraph();
+    $("previousBtn").disabled = false;
+    $("nextBtn").disabled = false;
+    $("playBtn").disabled = false;
+
+    showStep(0);
+}
+
+function drawGraph() {
+    const students = graphData.students || [];
+    const svg = $("graphSvg");
+    const width = 800;
+    const height = 420;
+
+    positions = {};
+
+    const count = students.length;
+    const cx = width / 2;
+    const cy = height / 2;
+    const radius = Math.min(145, Math.max(70, count * 16));
+
+    students.forEach((student, i) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * i / Math.max(count, 1));
+
+        positions[String(student.student_id)] = {
+            x: cx + radius * Math.cos(angle),
+            y: cy + radius * Math.sin(angle)
+        };
+    });
+
+    const adjacency = graphData.adjacency_list || {};
+    const edgeKeys = new Set();
+    let edges = [];
+
+    if (Array.isArray(graphData.edges)) {
+        edges = graphData.edges.map(edge => ({
+            from: String(edge.from ?? edge.source ?? edge.student1 ?? ""),
+            to: String(edge.to ?? edge.target ?? edge.student2 ?? "")
+        })).filter(e => e.from && e.to);
+    } else {
+        for (const [from, neighbours] of Object.entries(adjacency)) {
+            for (const to of neighbours || []) {
+                const a = String(from);
+                const b = String(to);
+                if (a !== b) edges.push({from:a, to:b});
+            }
+        }
+    }
+
+    let edgeHTML = "";
+
+    edges.forEach(edge => {
+        const a = edge.from;
+        const b = edge.to;
+
+        if (!positions[a] || !positions[b]) return;
+
+        const key = [a,b].sort().join("|");
+        if (edgeKeys.has(key)) return;
+        edgeKeys.add(key);
+
+        const p1 = positions[a];
+        const p2 = positions[b];
+
+        edgeHTML += `
+            <line class="edge"
+                id="edge-${escapeHTML(a)}-${escapeHTML(b)}"
+                data-a="${escapeHTML(a)}"
+                data-b="${escapeHTML(b)}"
+                x1="${p1.x}" y1="${p1.y}"
+                x2="${p2.x}" y2="${p2.y}"/>
+        `;
+    });
+
+    let nodeHTML = "";
+
+    students.forEach(student => {
+        const id = String(student.student_id);
+        const p = positions[id];
+        const shortName = student.name.length > 16
+            ? student.name.slice(0, 14) + "…"
+            : student.name;
+
+        nodeHTML += `
+            <g class="node" id="node-${escapeHTML(id)}">
+                <circle class="node-circle"
+                    cx="${p.x}" cy="${p.y}" r="24"/>
+                <text x="${p.x}" y="${p.y + 4}">
+                    ${escapeHTML(id)}
+                </text>
+                <text class="node-name"
+                    x="${p.x}" y="${p.y + 42}">
+                    ${escapeHTML(shortName)}
+                </text>
+            </g>
+        `;
+    });
+
+    svg.innerHTML = edgeHTML + nodeHTML;
+}
+
+function showStep(index) {
+    if (index < 0 || index >= steps.length) return;
+
+    stepIndex = index;
+    const step = steps[index];
+
+    $("stepCount").textContent = `${index + 1} / ${steps.length}`;
+    $("currentStudent").textContent =
+        step.current ? getName(step.current) : "Finished";
+    $("visitedCount").textContent = step.visited.length;
+    $("queueSize").textContent = step.queue.length;
+
+    $("message").textContent = step.action;
+
+    $("explanation").innerHTML = `
+        <h3>${escapeHTML(step.title)}</h3>
+        <p><b>👣 What happened?</b><br>${escapeHTML(step.what)}</p>
+        <p><b>💡 Why did it happen?</b><br>${escapeHTML(step.why)}</p>
+        <p><b>📌 Current action:</b> ${escapeHTML(step.action)}</p>
+    `;
+
+    $("queueDisplay").innerHTML = step.queue.length
+        ? step.queue.map((id, i) => `
+            <span class="chip ${i === 0 ? "front" : ""}">
+                ${i === 0 ? "FRONT → " : ""}
+                ${escapeHTML(getName(id))}
+                <small>(${escapeHTML(id)})</small>
+                ${i === 0 ? " ← Next" : ""}
+            </span>
+        `).join("")
+        : '<span class="empty">Queue is empty — nobody is waiting.</span>';
+
+    $("visitedDisplay").innerHTML = step.visited.length
+        ? step.visited.map(id => `
+            <span class="chip visited">
+                ✓ ${escapeHTML(getName(id))}
+                <small>(${escapeHTML(id)})</small>
+            </span>
+        `).join("")
+        : '<span class="empty">No students visited yet.</span>';
+
+    $("traversalDisplay").innerHTML = step.traversal.length
+        ? step.traversal.map((id, i) => `
+            ${i ? '<span class="arrow">→</span>' : ""}
+            <span class="chip ${id === step.current ? "current" : "visited"}">
+                ${escapeHTML(getName(id))}
+            </span>
+        `).join("")
+        : '<span class="empty">The traversal will begin shortly.</span>';
+
+    document.querySelectorAll(".node").forEach(node => {
+        node.classList.remove("current", "visited", "queued");
+    });
+
+    document.querySelectorAll(".edge").forEach(edge => {
+        edge.classList.remove("active");
+    });
+
+    step.visited.forEach(id => {
+        const node = $("node-" + id);
+        if (node) node.classList.add("visited");
+    });
+
+    step.queue.forEach(id => {
+        const node = $("node-" + id);
+        if (node) node.classList.add("queued");
+    });
+
+    if (step.current) {
+        const node = $("node-" + step.current);
+        if (node) node.classList.add("current");
+    }
+
+    if (step.current && step.target) {
+        document.querySelectorAll(".edge").forEach(edge => {
+            const a = edge.getAttribute("data-a");
+            const b = edge.getAttribute("data-b");
+
+            if (
+                (a === step.current && b === step.target) ||
+                (b === step.current && a === step.target)
+            ) {
+                edge.classList.add("active");
+            }
+        });
+    }
+
+    $("progressFill").style.width =
+        `${((index + 1) / steps.length) * 100}%`;
+
+    $("previousBtn").disabled = index === 0;
+    $("nextBtn").disabled = index === steps.length - 1;
+}
+
+function nextStep() {
+    if (stepIndex < steps.length - 1) {
+        showStep(stepIndex + 1);
+    } else {
+        stopPlay();
+    }
+}
+
+function previousStep() {
+    stopPlay();
+
+    if (stepIndex > 0) {
+        showStep(stepIndex - 1);
+    }
+}
+
+function togglePlay() {
+    if (playTimer) {
+        stopPlay();
+        return;
+    }
+
+    if (!steps.length) {
+        prepareBFS();
+        if (!steps.length) return;
+    }
+
+    if (stepIndex >= steps.length - 1) {
+        showStep(0);
+    }
+
+    $("playBtn").textContent = "⏸ Pause";
+
+    playTimer = setInterval(() => {
+        if (stepIndex >= steps.length - 1) {
+            stopPlay();
+            return;
+        }
+
+        showStep(stepIndex + 1);
+    }, 1200);
+}
+
+function stopPlay() {
+    if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+    }
+
+    $("playBtn").textContent = "▶ Play";
+}
+
+function resetBFS() {
+    stopPlay();
+
+    if (steps.length) {
+        showStep(0);
+    }
+}
+
+loadStudents();
+</script>
+</body>
+</html>

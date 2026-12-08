@@ -1,0 +1,851 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audition & Assignment Management | Smart Music Academy</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #30264b;
+            background: #f5f1ff;
+        }
+
+        .main-content {
+            padding: 28px;
+            min-width: 0;
+        }
+
+        .page-label {
+            display: inline-block;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 20px;
+            background: #e8ddff;
+            color: #6038a8;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.6px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 10px;
+            color: #4c2b89;
+            font-size: clamp(25px, 3vw, 36px);
+        }
+
+        .page-header p {
+            color: #756b8c;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #eee6ff;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 5px 18px rgba(79, 43, 137, 0.06);
+            min-width: 0;
+        }
+
+        .stat-title {
+            color: #786d91;
+            font-size: 14px;
+        }
+
+        .stat-number {
+            margin-top: 12px;
+            color: #5934a0;
+            font-size: 30px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #eee6ff;
+            border-radius: 17px;
+            padding: 25px;
+            margin-top: 22px;
+            box-shadow: 0 5px 18px rgba(79, 43, 137, 0.05);
+            min-width: 0;
+        }
+
+        .panel h2 {
+            margin: 0 0 10px;
+            color: #563294;
+            font-size: 22px;
+        }
+
+        .panel-description {
+            color: #796f8f;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .search-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ded3f5;
+            border-radius: 9px;
+            background: #fff;
+            color: #30264b;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .search-input:focus {
+            border-color: #8052cb;
+            box-shadow: 0 0 0 3px rgba(128, 82, 203, 0.12);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.96);
+        }
+
+        .btn-primary {
+            color: white;
+            background: #7045bd;
+        }
+
+        .btn-secondary {
+            color: #583495;
+            background: #eee5ff;
+        }
+
+        .btn-danger {
+            color: #a52b42;
+            background: #ffedf0;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .queue-flow {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 12px 4px 18px;
+        }
+
+        .queue-node {
+            flex: 0 0 215px;
+            padding: 17px;
+            border: 2px solid #d8c7f7;
+            border-radius: 13px;
+            background: #faf7ff;
+            position: relative;
+        }
+
+        .queue-node.front-node {
+            border-color: #7950c8;
+            background: #f0e8ff;
+        }
+
+        .queue-node.rear-node {
+            border-color: #b39ade;
+        }
+
+        .node-label {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e6dcff;
+            color: #583495;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .queue-node h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .queue-node p {
+            margin: 5px 0;
+            color: #74688b;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .flow-arrow {
+            align-self: center;
+            color: #8052cb;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            padding: 28px 15px;
+            text-align: center;
+            background: #faf8ff;
+            border: 1px dashed #d7c8f1;
+            border-radius: 12px;
+            color: #7b7091;
+            line-height: 1.7;
+        }
+
+        .queue-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .queue-toolbar .search-wrap {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee8f8;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f4efff;
+            color: #583495;
+            font-weight: bold;
+        }
+
+        tbody tr:hover {
+            background: #fcfaff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-waiting {
+            color: #805600;
+            background: #fff1c9;
+        }
+
+        .status-completed {
+            color: #18754b;
+            background: #dff8eb;
+        }
+
+        .fifo-note {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #f5f0ff;
+            color: #62547e;
+            line-height: 1.8;
+        }
+
+        .fifo-note strong {
+            color: #583495;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>🎵 Smart Music Academy</h2>
+
+        <div class="menu-title">ACADEMY</div>
+
+        <a href="/" class="menu-item">🏠 Dashboard</a>
+        <a href="/students.html" class="menu-item">🎓 Student Directory</a>
+
+        <div class="menu-title">PHASE 1</div>
+
+        <a href="/playlist.html" class="menu-item">🎵 Playlist & History</a>
+        <a href="/submissions.html" class="menu-item active">📥 Assignment Drop Box</a>
+        <a href="/score-calculator.html" class="menu-item">🎼 Score Calculator</a>
+        <a href="/song-pattern.html" class="menu-item">🎶 Song Pattern Finder</a>
+    </div>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <span class="page-label">PHASE 1 · QUEUE DATA STRUCTURE</span>
+            <h1>📥 Audition & Assignment Management</h1>
+            <p>
+                Receive student submissions, process them in order,
+                and track completed reviews using a Queue.
+            </p>
+        </header>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-title">📥 Submissions Waiting</div>
+                <div class="stat-number" id="waitingCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">✅ Processed Submissions</div>
+                <div class="stat-number" id="completedCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">👑 Next in Queue</div>
+                <div class="stat-number" id="nextStudent"
+                     style="font-size:20px;">None</div>
+            </div>
+
+        </section>
+
+        <!-- SUBMISSION FORM -->
+        <section class="panel">
+
+            <h2>➕ Register a Submission</h2>
+
+            <p class="panel-description">
+                Enter the student's details. Each new submission is
+                added to the REAR of the queue.
+            </p>
+
+            <form id="submissionForm">
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="studentId">Student ID</label>
+                        <input
+                            type="text"
+                            id="studentId"
+                            placeholder="Example: S001"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="studentName">Student Name</label>
+                        <input
+                            type="text"
+                            id="studentName"
+                            placeholder="Enter student name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="submissionType">Submission Type</label>
+                        <select id="submissionType" required>
+                            <option value="">Select submission type</option>
+                            <option value="Singing Audition">Singing Audition</option>
+                            <option value="Instrument Audition">Instrument Audition</option>
+                            <option value="Music Assignment">Music Assignment</option>
+                            <option value="Practice Recording">Practice Recording</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="songName">Song / Assignment Name</label>
+                        <input
+                            type="text"
+                            id="songName"
+                            placeholder="Example: Kesariya"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        ＋ Add to Queue
+                    </button>
+
+                    <button type="reset" class="btn btn-secondary">
+                        Clear Form
+                    </button>
+                </div>
+
+                <div id="message" class="message" role="status"></div>
+
+            </form>
+
+        </section>
+
+        <!-- LIVE QUEUE -->
+        <section class="panel">
+
+            <h2>🔄 Live Queue Visualization</h2>
+
+            <p class="panel-description">
+                The teacher processes the submission at the FRONT first.
+                New submissions join at the REAR.
+            </p>
+
+            <div id="queueFlow" class="queue-flow"></div>
+
+            <div class="form-actions">
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="processButton"
+                    onclick="processNext()"
+                >
+                    ✅ Process Next Submission
+                </button>
+            </div>
+
+            <div id="processMessage" class="message" role="status"></div>
+
+            <div class="fifo-note">
+                <strong>FRONT:</strong> The next submission to be processed.<br>
+                <strong>REAR:</strong> The position where a new submission is added.<br>
+                <strong>ENQUEUE:</strong> Add a submission to the rear.<br>
+                <strong>DEQUEUE:</strong> Remove the first submission from the front.
+            </div>
+
+        </section>
+
+        <!-- WAITING TABLE -->
+        <section class="panel">
+
+            <h2>📋 Submissions Awaiting Review</h2>
+
+            <p class="panel-description">
+                These submissions are waiting to be processed.
+            </p>
+
+            <div class="queue-toolbar">
+                <div class="search-wrap">
+                    <input
+                        type="search"
+                        id="queueSearch"
+                        class="search-input"
+                        placeholder="🔍 Search by ID, student, type or song..."
+                    >
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Queue Position</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Submission</th>
+                            <th>Song / Assignment</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="waitingTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- COMPLETED TABLE -->
+        <section class="panel">
+
+            <h2>✅ Processed Submissions</h2>
+
+            <p class="panel-description">
+                Each record appears here after the teacher processes it.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Completed No.</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Submission</th>
+                            <th>Song / Assignment</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="completedTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        /*
+         * Queue demonstration:
+         * enqueue() adds at the rear.
+         * processNext() removes from the front.
+         *
+         * This version stores data in browser memory.
+         * Refreshing the page resets the queue.
+         */
+
+        let submissionQueue = [];
+        let completedSubmissions = [];
+        let nextSubmissionNumber = 1;
+
+        const form = document.getElementById("submissionForm");
+
+        function showMessage(elementId, text, color) {
+            const element = document.getElementById(elementId);
+            element.textContent = text;
+            element.style.color = color;
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, function(character) {
+                const replacements = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+                return replacements[character];
+            });
+        }
+
+        // ENQUEUE: add a new submission at the rear.
+        form.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const studentId = document.getElementById("studentId").value.trim();
+            const studentName = document.getElementById("studentName").value.trim();
+            const submissionType = document.getElementById("submissionType").value;
+            const songName = document.getElementById("songName").value.trim();
+
+            if (!studentId || !studentName || !submissionType || !songName) {
+                showMessage("message", "Please complete all fields.", "#c62828");
+                return;
+            }
+
+            const submission = {
+                submissionNumber: nextSubmissionNumber++,
+                studentId: studentId,
+                studentName: studentName,
+                submissionType: submissionType,
+                songName: songName,
+                status: "Waiting"
+            };
+
+            submissionQueue.push(submission);
+
+            showMessage(
+                "message",
+                "✓ Submission #" + submission.submissionNumber +
+                " added at the REAR of the queue.",
+                "#18754b"
+            );
+
+            showMessage("processMessage", "", "#18754b");
+
+            form.reset();
+            renderAll();
+        });
+
+        // DEQUEUE: process the first submission in the queue.
+        function processNext() {
+            if (submissionQueue.length === 0) {
+                showMessage(
+                    "processMessage",
+                    "The queue is empty. Add a submission before processing.",
+                    "#c62828"
+                );
+                return;
+            }
+
+            const processed = submissionQueue.shift();
+
+            processed.status = "Processed";
+            processed.completedNumber = completedSubmissions.length + 1;
+
+            completedSubmissions.unshift(processed);
+
+            showMessage(
+                "processMessage",
+                "✓ Processed " + processed.studentName +
+                "'s submission. The first item was removed from the FRONT.",
+                "#18754b"
+            );
+
+            showMessage("message", "", "#18754b");
+
+            renderAll();
+        }
+
+        function renderQueueFlow() {
+            const area = document.getElementById("queueFlow");
+            area.innerHTML = "";
+
+            if (submissionQueue.length === 0) {
+                area.innerHTML = `
+                    <div class="empty-state" style="width:100%;">
+                        <strong>Queue is empty</strong><br>
+                        Add a submission above to see how it enters the queue.
+                    </div>
+                `;
+                return;
+            }
+
+            submissionQueue.forEach(function(item, index) {
+                if (index > 0) {
+                    const arrow = document.createElement("div");
+                    arrow.className = "flow-arrow";
+                    arrow.textContent = "→";
+                    area.appendChild(arrow);
+                }
+
+                const node = document.createElement("div");
+                node.className = "queue-node";
+
+                if (index === 0) {
+                    node.classList.add("front-node");
+                }
+
+                if (index === submissionQueue.length - 1) {
+                    node.classList.add("rear-node");
+                }
+
+                let positionLabel = "POSITION " + (index + 1);
+
+                if (index === 0) {
+                    positionLabel = "FRONT · NEXT";
+                }
+
+                if (index === submissionQueue.length - 1) {
+                    positionLabel = index === 0
+                        ? "FRONT & REAR"
+                        : "REAR · LAST";
+                }
+
+                node.innerHTML = `
+                    <div class="node-label">${positionLabel}</div>
+                    <h3>${escapeHTML(item.studentName)}</h3>
+                    <p><strong>${escapeHTML(item.studentId)}</strong></p>
+                    <p>${escapeHTML(item.submissionType)}</p>
+                    <p>${escapeHTML(item.songName)}</p>
+                `;
+
+                area.appendChild(node);
+            });
+        }
+
+        function makeEmptyRow(columnCount, text) {
+            return `
+                <tr>
+                    <td colspan="${columnCount}" style="text-align:center;padding:24px;color:#827792;">
+                        ${text}
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderWaitingTable() {
+            const table = document.getElementById("waitingTable");
+            const search = document.getElementById("queueSearch").value
+                .trim()
+                .toLowerCase();
+
+            const filtered = submissionQueue.filter(function(item) {
+                const searchableText = [
+                    item.studentId,
+                    item.studentName,
+                    item.submissionType,
+                    item.songName
+                ].join(" ").toLowerCase();
+
+                return searchableText.includes(search);
+            });
+
+            if (filtered.length === 0) {
+                table.innerHTML = makeEmptyRow(
+                    6,
+                    submissionQueue.length === 0
+                        ? "No submissions are waiting."
+                        : "No submissions match your search."
+                );
+                return;
+            }
+
+            table.innerHTML = filtered.map(function(item) {
+                const position = submissionQueue.indexOf(item) + 1;
+
+                return `
+                    <tr>
+                        <td>${position}</td>
+                        <td>${escapeHTML(item.studentId)}</td>
+                        <td>${escapeHTML(item.studentName)}</td>
+                        <td>${escapeHTML(item.submissionType)}</td>
+                        <td>${escapeHTML(item.songName)}</td>
+                        <td><span class="status status-waiting">Waiting</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderCompletedTable() {
+            const table = document.getElementById("completedTable");
+
+            if (completedSubmissions.length === 0) {
+                table.innerHTML = makeEmptyRow(
+                    6,
+                    "No submissions have been processed yet."
+                );
+                return;
+            }
+
+            table.innerHTML = completedSubmissions.map(function(item) {
+                return `
+                    <tr>
+                        <td>${item.completedNumber}</td>
+                        <td>${escapeHTML(item.studentId)}</td>
+                        <td>${escapeHTML(item.studentName)}</td>
+                        <td>${escapeHTML(item.submissionType)}</td>
+                        <td>${escapeHTML(item.songName)}</td>
+                        <td><span class="status status-completed">Processed</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderStatistics() {
+            document.getElementById("waitingCount").textContent =
+                submissionQueue.length;
+
+            document.getElementById("completedCount").textContent =
+                completedSubmissions.length;
+
+            document.getElementById("nextStudent").textContent =
+                submissionQueue.length > 0
+                    ? submissionQueue[0].studentName
+                    : "None";
+
+            document.getElementById("processButton").disabled =
+                submissionQueue.length === 0;
+        }
+
+        function renderAll() {
+            renderStatistics();
+            renderQueueFlow();
+            renderWaitingTable();
+            renderCompletedTable();
+        }
+
+        document.getElementById("queueSearch").addEventListener(
+            "input",
+            renderWaitingTable
+        );
+
+        form.addEventListener("reset", function() {
+            showMessage("message", "", "#18754b");
+        });
+
+        renderAll();
+    </script>
+
+</body>
+</html>

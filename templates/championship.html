@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Championship Binary Tree</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f4ff;color:#29204d}
+.top-header{background:linear-gradient(90deg,#5427c8,#7546d8);color:white;padding:20px 30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.academy-name{font-size:23px;font-weight:bold}
+.page-name{font-size:17px}
+.title-section{text-align:center;padding:25px 15px}
+.title-section h1{color:#5427c8;margin:0;font-size:32px}
+.title-section p{color:#77758b}
+.card{width:94%;margin:18px auto;background:white;border-radius:14px;padding:22px;box-shadow:0 3px 15px #4b2d9615}
+.section-title{color:#5427c8;margin-top:0}
+.tree-area{overflow:auto;padding:10px}
+.tree{position:relative;min-width:760px;height:470px;margin:auto}
+.node{position:absolute;width:155px;min-height:65px;border-radius:13px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;background:#fff;z-index:2;transition:.3s;box-shadow:0 3px 10px #0001}
+.node .small{font-size:11px;font-weight:bold;margin-bottom:4px}
+.node .label{font-weight:bold;font-size:15px}
+.node .sub{font-size:12px;margin-top:4px}
+.root{left:290px;top:10px;width:180px;background:#eee5ff;border:3px solid #6428d8;color:#38149d}
+.match{background:#fff0f7;border:3px solid #e42c84;color:#ad1260}
+.student{background:#effff2;border:3px solid #18a84b;color:#126c35}
+#treeContainer .node.active{background:#fff0a8!important;border-color:#f59e0b!important;color:#713f12!important;box-shadow:0 0 0 5px #f59e0b55;transform:scale(1.06)}
+#treeContainer .node.visited{background:#c9f7d5!important;border-color:#16a34a!important;color:#14532d!important}
+.line{position:absolute;height:3px;background:#8a6bd2;transform-origin:left center;z-index:1}
+.l1{width:165px;left:340px;top:75px;transform:rotate(145deg)}
+.l2{width:165px;left:420px;top:75px;transform:rotate(35deg)}
+.l3{width:130px;left:230px;top:180px;transform:rotate(145deg)}
+.l4{width:130px;left:290px;top:180px;transform:rotate(35deg)}
+.l5{width:115px;left:120px;top:285px;transform:rotate(145deg)}
+.l6{width:115px;left:185px;top:285px;transform:rotate(35deg)}
+.m3{left:130px;top:125px}
+.s1{left:500px;top:125px}
+.m2{left:20px;top:230px}
+.s2{left:270px;top:230px}
+.m1{left:0;top:335px}
+.s3{left:205px;top:335px}
+.s4{left:0;top:405px}
+.s5{left:175px;top:405px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:#555;font-size:13px;margin-top:12px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+button,select{border:0;border-radius:9px;padding:11px 15px;font-size:14px;cursor:pointer}
+button{background:#6428d8;color:white;font-weight:bold}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{border:1px solid #d6c9f5;background:#fff;color:#29204d}
+.secondary{background:#ede7ff;color:#5427c8}
+.status{background:#f7f4ff;border-radius:10px;padding:13px;margin-top:10px}
+.progress-track{height:9px;background:#e9e2fa;border-radius:20px;overflow:hidden;margin-top:12px}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#5427c8,#e42c84);transition:width .3s}
+#output{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;min-height:35px}
+.output-node{background:#e9e0ff;color:#5427c8;border-radius:8px;padding:8px 10px;font-weight:bold;font-size:13px}
+.output-node.current{background:#fef08a;color:#713f12}
+.info{color:#77758b;font-size:14px;line-height:1.6}
+.back{text-align:center;margin:25px}
+.back a{display:inline-block;background:#5427c8;color:white;text-decoration:none;padding:12px 22px;border-radius:9px}
+@media(max-width:600px){.title-section h1{font-size:25px}.card{padding:13px}.academy-name{font-size:18px}}
+</style>
+</head>
+
+<body>
+<header class="top-header">
+  <div class="academy-name">🎵 Smart Music Academy</div>
+  <div class="page-name">Championship Binary Tree + Traversal</div>
+</header>
+
+<section class="title-section">
+  <h1>🏆 Singing Championship Tree</h1>
+  <p>Explore the binary tree and watch its traversal algorithms execute.</p>
+</section>
+
+<section class="card">
+  <h2 class="section-title">🌳 Championship Binary Tree</h2>
+  <p class="info">The nodes represent the championship, match stages and participants.</p>
+
+  <div class="tree-area">
+    <div id="treeContainer">
+      <p>Loading championship data...</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#a878e8"></i>Championship root</span>
+    <span><i class="dot" style="background:#ec4b96"></i>Match node</span>
+    <span><i class="dot" style="background:#4ed47a"></i>Student node</span>
+    <span><i class="dot" style="background:#facc15"></i>Current step</span>
+    <span><i class="dot" style="background:#22c55e"></i>Visited node</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">▶ Interactive Tree Traversal</h2>
+  <p class="info">
+    Choose a traversal and press <b>Start</b>. Use <b>Next Step</b> to watch each node being visited.
+  </p>
+
+  <div class="controls">
+    <select id="traversalType" aria-label="Choose traversal">
+      <option value="preorder">Preorder — Root, Left, Right</option>
+      <option value="inorder">Inorder — Left, Root, Right</option>
+      <option value="postorder">Postorder — Left, Right, Root</option>
+    </select>
+    <button id="startBtn">Start</button>
+    <button id="nextBtn" disabled>Next Step →</button>
+    <button id="playBtn" disabled>▶ Play</button>
+    <button id="resetBtn" class="secondary">Reset</button>
+  </div>
+
+  <div class="status">
+    <b id="stepTitle">Ready to begin</b>
+    <p id="stepDescription" class="info">Choose a traversal, then click Start.</p>
+    <div class="progress-track"><div id="progress"></div></div>
+    <p id="progressText" class="info">0 nodes visited</p>
+  </div>
+
+  <h3 class="section-title">Traversal Output</h3>
+  <div id="output"><span class="info">Your traversal order will appear here.</span></div>
+</section>
+
+<section class="card">
+  <h2 class="section-title">📘 Algorithm Explanation</h2>
+  <p class="info"><b>Preorder:</b> Visit the root first, then traverse the left subtree and right subtree.</p>
+  <p class="info"><b>Inorder:</b> Traverse the left subtree, visit the root, then traverse the right subtree.</p>
+  <p class="info"><b>Postorder:</b> Traverse the left subtree and right subtree before visiting the root.</p>
+  <p class="info">The highlighted node shows the current step. Green nodes have already been visited. The output displays the order returned by your existing Python traversal algorithm.</p>
+</section>
+
+<div class="back"><a href="/">← Back to Dashboard</a></div>
+
+<script>
+const container = document.getElementById("treeContainer");
+const typeSelect = document.getElementById("traversalType");
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const playBtn = document.getElementById("playBtn");
+const resetBtn = document.getElementById("resetBtn");
+const output = document.getElementById("output");
+const stepTitle = document.getElementById("stepTitle");
+const stepDescription = document.getElementById("stepDescription");
+const progress = document.getElementById("progress");
+const progressText = document.getElementById("progressText");
+
+let traversalData = {};
+let sequence = [];
+let currentIndex = 0;
+let timer = null;
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[ch]);
+}
+
+function getStudent(students, id) {
+  return students.find(s => String(s.student_id) === id);
+}
+
+function studentNode(student, id, className) {
+  const name = student?.name || "Student";
+  const instrument = student?.instrument || "Not specified";
+  return `
+    <div class="node student ${className}" data-key="${safeText(id)}">
+      <div class="small">👤 STUDENT</div>
+      <div class="label">${safeText(id)}</div>
+      <div class="sub">${safeText(name)}</div>
+      <div class="sub">${safeText(instrument)}</div>
+    </div>`;
+}
+
+function drawTree(students) {
+  const s1 = getStudent(students, "S001");
+  const s2 = getStudent(students, "S002");
+  const s3 = getStudent(students, "S003");
+  const s4 = getStudent(students, "S004");
+  const s5 = getStudent(students, "S1002");
+
+  container.innerHTML = `
+    <div class="tree">
+      <div class="line l1"></div><div class="line l2"></div>
+      <div class="line l3"></div><div class="line l4"></div>
+      <div class="line l5"></div><div class="line l6"></div>
+
+      <div class="node root" data-key="CHAMPIONSHIP">
+        <div class="small">🏆 ROOT</div><div class="label">CHAMPIONSHIP</div>
+      </div>
+
+      <div class="node match m3" data-key="MATCH 3">
+        <div class="small">👥 MATCH</div><div class="label">MATCH 3</div>
+      </div>
+      ${studentNode(s1, "S001", "s1")}
+
+      <div class="node match m2" data-key="MATCH 2">
+        <div class="small">👥 MATCH</div><div class="label">MATCH 2</div>
+      </div>
+      ${studentNode(s2, "S002", "s2")}
+
+      <div class="node match m1" data-key="MATCH 1">
+        <div class="small">👥 MATCH</div><div class="label">MATCH 1</div>
+      </div>
+      ${studentNode(s3, "S003", "s3")}
+      ${studentNode(s4, "S004", "s4")}
+      ${studentNode(s5, "S1002", "s5")}
+    </div>`;
+}
+
+function nodeKey(item) {
+  if (typeof item === "string" || typeof item === "number") {
+    return String(item);
+  }
+  if (item && typeof item === "object") {
+    return String(
+      item.key ?? item.student_id ?? item.id ??
+      item.name ?? item.label ?? item.value ?? ""
+    );
+  }
+  return "";
+}
+
+function resolveSequence(rawSequence) {
+  return (Array.isArray(rawSequence) ? rawSequence : [])
+    .map(nodeKey)
+    .filter(Boolean);
+}
+
+async function loadPage() {
+  try {
+    const [treeResponse, traversalResponse] = await Promise.all([
+      fetch("/championship-data"),
+      fetch("/tree-traversal-data")
+    ]);
+
+    if (!treeResponse.ok || !traversalResponse.ok) {
+      throw new Error("Could not load data from the Python server.");
+    }
+
+    const treeData = await treeResponse.json();
+    traversalData = await traversalResponse.json();
+
+    if (treeData.success === false || traversalData.success === false) {
+      throw new Error(treeData.error || traversalData.error || "Data loading failed.");
+    }
+
+    drawTree(treeData.students || []);
+    resetTraversal();
+  } catch (error) {
+    console.error(error);
+    container.innerHTML = `<p style="color:#b91c1c">Could not load the tree. Check that app.py is running and both data routes work.</p>`;
+    stepDescription.textContent = error.message;
+  }
+}
+
+function resetTraversal() {
+  stopPlaying();
+  currentIndex = 0;
+  sequence = [];
+  document.querySelectorAll("#treeContainer .node").forEach(node => {
+    node.classList.remove("active", "visited");
+  });
+  output.innerHTML = '<span class="info">Your traversal order will appear here.</span>';
+  stepTitle.textContent = "Ready to begin";
+  stepDescription.textContent = "Choose a traversal, then click Start.";
+  progress.style.width = "0%";
+  progressText.textContent = "0 nodes visited";
+  nextBtn.disabled = true;
+  playBtn.disabled = true;
+  playBtn.textContent = "▶ Play";
+  startBtn.disabled = false;
+}
+
+function startTraversal() {
+  stopPlaying();
+  const type = typeSelect.value;
+  sequence = resolveSequence(traversalData[type]);
+
+  if (!sequence.length) {
+    stepTitle.textContent = "No traversal data";
+    stepDescription.textContent = "Check that the Python traversal endpoint returns nodes.";
+    return;
+  }
+
+  currentIndex = 0;
+  document.querySelectorAll("#treeContainer .node").forEach(node => {
+    node.classList.remove("active", "visited");
+  });
+
+  output.innerHTML = "";
+  sequence.forEach((key, index) => {
+    const chip = document.createElement("span");
+    chip.className = "output-node";
+    chip.textContent = `${index + 1}. ${key}`;
+    output.appendChild(chip);
+  });
+
+  stepTitle.textContent = `${type[0].toUpperCase() + type.slice(1)} traversal started`;
+  stepDescription.textContent = "Click Next Step to visit the first node.";
+  progress.style.width = "0%";
+  progressText.textContent = `0 of ${sequence.length} nodes visited`;
+  nextBtn.disabled = false;
+  playBtn.disabled = false;
+  startBtn.disabled = true;
+}
+
+function nextStep() {
+  if (currentIndex >= sequence.length) {
+    finishTraversal();
+    return;
+  }
+
+  document.querySelectorAll("#treeContainer .node").forEach(node => {
+    node.classList.remove("active");
+  });
+
+  const key = sequence[currentIndex];
+  const nodes = [...document.querySelectorAll("#treeContainer .node")];
+  const target = nodes.find(node => node.dataset.key === key);
+
+  if (target) {
+    target.classList.add("active", "visited");
+  }
+
+  document.querySelectorAll(".output-node").forEach((chip, index) => {
+    chip.classList.toggle("current", index === currentIndex);
+  });
+
+  currentIndex++;
+  const percent = Math.round(currentIndex / sequence.length * 100);
+  progress.style.width = `${percent}%`;
+  progressText.textContent = `${currentIndex} of ${sequence.length} nodes visited`;
+  stepTitle.textContent = `Step ${currentIndex}: ${key}`;
+  stepDescription.textContent = target
+    ? `The algorithm visited ${key}.`
+    : `The Python result contains "${key}", but no matching visual node was found. Check the tree labels and traversal data.`;
+
+  if (currentIndex >= sequence.length) {
+    nextBtn.disabled = true;
+    finishTraversal();
+  }
+}
+
+function finishTraversal() {
+  stopPlaying();
+  nextBtn.disabled = true;
+  playBtn.disabled = true;
+  startBtn.disabled = false;
+  stepTitle.textContent = "✅ Traversal completed!";
+  stepDescription.textContent = `All ${sequence.length} nodes in the returned traversal order have been processed.`;
+}
+
+function stopPlaying() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  playBtn.textContent = "▶ Play";
+}
+
+function togglePlay() {
+  if (timer) {
+    stopPlaying();
+    return;
+  }
+
+  if (currentIndex >= sequence.length) return;
+
+  playBtn.textContent = "⏸ Pause";
+  timer = setInterval(() => {
+    nextStep();
+    if (currentIndex >= sequence.length) stopPlaying();
+  }, 1000);
+}
+
+startBtn.addEventListener("click", startTraversal);
+nextBtn.addEventListener("click", nextStep);
+playBtn.addEventListener("click", togglePlay);
+resetBtn.addEventListener("click", resetTraversal);
+typeSelect.addEventListener("change", resetTraversal);
+
+loadPage();
+</script>
+</body>
+</html>
